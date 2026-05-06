@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园地点匿名问卷</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --border: #d1d5db;
+      --danger: #dc2626;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 36px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 18px; margin-top: 6px; }
+    p.tip { color: var(--muted); margin: 8px 0 0; }
+    .row {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin: 8px 0;
+    }
+    label { font-weight: 600; font-size: 14px; display: block; margin-bottom: 6px; }
+    input, select, button, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    button.danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #ef4444;
+    }
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+    th { background: #f9fafb; }
+    tr:last-child td { border-bottom: none; }
+    .small { font-size: 12px; color: var(--muted); }
+    .error { color: var(--danger); font-weight: 600; margin-top: 8px; }
+    .ok { color: var(--ok); font-weight: 600; margin-top: 8px; }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      display: inline-block;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .map-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <img src="./Map.png" alt="校园地图" class="map-img" />
+    </div>
+    <div class="card">
+      <h1>校园地点匿名问卷</h1>
+      <p class="tip">本问卷不采集姓名、学号、手机号等身份信息，仅用于匿名研究分析。</p>
+      <p class="small">
+        节点来源于当前地图，支持导出 <code>JSON</code> 与 <code>CSV</code>。
+      </p>
+    </div>
+
+    <form id="surveyForm">
+      <div class="card">
+        <h2>1) 基本信息（匿名）</h2>
+        <div class="row">
+          <div>
+            <label for="grade">年级</label>
+            <select id="grade" required>
+              <option value="">请选择年级</option>
+              <option>大一</option>
+              <option>大二</option>
+              <option>大三</option>
+              <option>大四</option>
+              <option>研一</option>
+              <option>研二</option>
+              <option>博一</option>
+              <option>博二</option>
+              <option>博三</option>
+              <option>博四</option>
+            </select>
+          </div>
+          <div>
+            <label for="major">专业</label>
+            <input id="major" type="text" maxlength="50" placeholder="例如：智能交通" required />
+          </div>
+          <div>
+            <label for="boarding">是否住校</label>
+            <select id="boarding" required>
+              <option value="">请选择</option>
+              <option value="是">是</option>
+              <option value="否">否</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2) 地点熟悉度评分（1-5）</h2>
+        <p class="tip">请为所有地点打分：1 分最不熟悉，5 分最熟悉。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>地点</th>
+                <th>熟悉度（1-5）</th>
+              </tr>
+            </thead>
+            <tbody id="familiarityBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3) 典型日路径</h2>
+        <p class="tip">可添加多条典型日路径。每条路径需至少 2 个节点，并为整条路径选择高中低频。请先按照顺序，把地点添加路径，然后选择出行频率，最后保存为一条路径。</p>
+        <div class="inline">
+          <div style="min-width:260px; flex:1;">
+            <label for="pathSelect">当前路径：添加节点</label>
+            <select id="pathSelect"></select>
+          </div>
+          <div style="width:150px;">
+            <button type="button" id="addPathBtn" class="secondary">添加到路径</button>
+          </div>
+          <div style="width:150px;">
+            <button type="button" id="clearPathBtn" class="danger">清空路径</button>
+          </div>
+          <div style="min-width:180px;">
+            <label for="pathFrequency">当前路径频率</label>
+            <select id="pathFrequency">
+              <option value="">请选择</option>
+              <option value="高">高</option>
+              <option value="中">中</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+          <div style="width:170px;">
+            <button type="button" id="savePathBtn">保存为一条路径</button>
+          </div>
+        </div>
+        <p class="small">当前路径顺序：<span id="pathPreview">未添加</span></p>
+        <div id="pathEdgesWrap" class="table-wrap" style="margin-top:10px; display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>整条路径</th>
+                <th>频率</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pathEdgesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4) 地点关系强度（有向）</h2>
+        <p class="tip">请填写 5 组以上有向联系，每组打 1–5 分（联系强度）。此次联系强度可以理解为：当你【来自】某地时，容易【去往】某地。</p>
+        <div class="actions">
+          <button type="button" id="addLinkBtn" class="secondary">新增一组联系</button>
+          <span class="small">已添加：<span id="linkCount">0</span> 组（要求 5 组以上）</span>
+        </div>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>来自</th>
+                <th>去往</th>
+                <th>强度（1-5）</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="linksBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5) 导出</h2>
+        <div class="actions">
+          <button type="button" id="exportJsonBtn">导出 JSON</button>
+          <button type="button" id="exportCsvBtn" class="secondary">导出 CSV</button>
+        </div>
+        <div id="statusMsg" class="small" style="margin-top:8px;"></div>
+        <div id="errorMsg" class="error"></div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const nodes = [
+      "图书馆",
+      "西科研楼",
+      "东科研楼",
+      "中心枢纽（含Hall及附近食堂）",
+      "红鸟广场",
+      "学生宿舍A",
+      "学生宿舍B",
+      "北侧餐馆",
+      "南侧餐馆",
+      "菜鸟&超市",
+      "体育馆",
+      "1号门",
+      "2号门",
+      "3号门"
+    ];
+
+    const familiarityBody = document.getElementById("familiarityBody");
+    const pathSelect = document.getElementById("pathSelect");
+    const pathFrequencySelect = document.getElementById("pathFrequency");
+    const savePathBtn = document.getElementById("savePathBtn");
+    const pathPreview = document.getElementById("pathPreview");
+    const pathEdgesWrap = document.getElementById("pathEdgesWrap");
+    const pathEdgesBody = document.getElementById("pathEdgesBody");
+    const linksBody = document.getElementById("linksBody");
+    const linkCount = document.getElementById("linkCount");
+    const errorMsg = document.getElementById("errorMsg");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const state = {
+      currentPathNodes: [],
+      currentPathFrequency: "",
+      typicalPaths: [],
+      strongLinks: []
+    };
+
+    function createNodeOptions(selectedValue) {
+      return nodes.map((n) => `<option value="${n}" ${selectedValue === n ? "selected" : ""}>${n}</option>`).join("");
+    }
+
+    function initFamiliarityTable() {
+      familiarityBody.innerHTML = nodes.map((node, idx) => `
+        <tr>
+          <td>${node}</td>
+          <td>
+            <select id="score_${idx}" required>
+              <option value="">请选择（必填）</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function initPathSelector() {
+      pathSelect.innerHTML = `<option value="">请选择地点</option>${createNodeOptions("")}`;
+    }
+
+    function renderPath() {
+      pathPreview.innerHTML = state.currentPathNodes.length
+        ? state.currentPathNodes.map((n) => `<span class="tag">${n}</span>`).join("")
+        : "未添加";
+
+      if (state.typicalPaths.length === 0) {
+        pathEdgesWrap.style.display = "none";
+        pathEdgesBody.innerHTML = "";
+      } else {
+        pathEdgesWrap.style.display = "block";
+        pathEdgesBody.innerHTML = state.typicalPaths.map((path, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${path.nodesInOrder.join(" → ")}</td>
+            <td>${path.frequency}</td>
+            <td><button type="button" class="danger removePathBtn" data-index="${idx}">删除</button></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function resetCurrentPathEditor() {
+      state.currentPathNodes = [];
+      state.currentPathFrequency = "";
+      pathFrequencySelect.value = "";
+      renderPath();
+    }
+
+    function saveCurrentPath() {
+      if (state.currentPathNodes.length < 2) {
+        errorMsg.textContent = "当前路径至少需要 2 个地点后才能保存。";
+        return;
+      }
+      if (!["高", "中", "低"].includes(state.currentPathFrequency)) {
+        errorMsg.textContent = "请为当前路径选择高中低频后再保存。";
+        return;
+      }
+      state.typicalPaths.push({
+        nodesInOrder: [...state.currentPathNodes],
+        frequency: state.currentPathFrequency
+      });
+      errorMsg.textContent = "";
+      resetCurrentPathEditor();
+    }
+
+    function addStrongLink(defaultFrom = "", defaultTo = "", defaultWeight = "") {
+      if (state.strongLinks.length >= 10) return;
+      state.strongLinks.push({ from: defaultFrom, to: defaultTo, weight: defaultWeight });
+      renderStrongLinks();
+    }
+
+    function removeStrongLink(index) {
+      state.strongLinks.splice(index, 1);
+      renderStrongLinks();
+    }
+
+    function renderStrongLinks() {
+      linkCount.textContent = String(state.strongLinks.length);
+      linksBody.innerHTML = state.strongLinks.map((link, idx) => `
+        <tr>
+          <td>
+            <select data-field="from" data-index="${idx}" class="linkInput">
+              <option value="">请选择</option>
+              ${createNodeOptions(link.from)}
+            </select>
+          </td>
+          <td>
+            <select data-field="to" data-index="${idx}" class="linkInput">
+              <option value="">请选择</option>
+              ${createNodeOptions(link.to)}
+            </select>
+          </td>
+          <td>
+            <select data-field="weight" data-index="${idx}" class="linkInput">
+              <option value="">请选择</option>
+              <option value="1" ${link.weight === "1" ? "selected" : ""}>1</option>
+              <option value="2" ${link.weight === "2" ? "selected" : ""}>2</option>
+              <option value="3" ${link.weight === "3" ? "selected" : ""}>3</option>
+              <option value="4" ${link.weight === "4" ? "selected" : ""}>4</option>
+              <option value="5" ${link.weight === "5" ? "selected" : ""}>5</option>
+            </select>
+          </td>
+          <td><button type="button" class="danger removeLinkBtn" data-index="${idx}">删除</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function collectData() {
+      const grade = document.getElementById("grade").value.trim();
+      const major = document.getElementById("major").value.trim();
+      const boarding = document.getElementById("boarding").value.trim();
+
+      const familiarity = [];
+      nodes.forEach((node, idx) => {
+        const score = document.getElementById(`score_${idx}`).value;
+        familiarity.push({ node, score: Number(score) });
+      });
+
+      return {
+        meta: {
+          anonymous: true,
+          submitTime: new Date().toISOString()
+        },
+        profile: { grade, major, boarding },
+        familiarity,
+        typicalPaths: state.typicalPaths.map((p) => ({ nodesInOrder: [...p.nodesInOrder], frequency: p.frequency })),
+        strongestDirectedLinks: state.strongLinks.map((x) => ({
+          from: x.from,
+          to: x.to,
+          weight: Number(x.weight)
+        }))
+      };
+    }
+
+    function validateData(data) {
+      errorMsg.textContent = "";
+      statusMsg.textContent = "";
+
+      if (!data.profile.grade || !data.profile.major || !data.profile.boarding) {
+        return "请完整填写年级、专业、是否住校。";
+      }
+
+      for (const item of data.familiarity) {
+        if (![1,2,3,4,5].includes(item.score)) return `请为地点「${item.node}」填写 1-5 分熟悉度。`;
+      }
+
+      if (data.typicalPaths.length === 0) {
+        return "请至少保存 1 条典型日路径。";
+      }
+      for (const [idx, path] of data.typicalPaths.entries()) {
+        if (!Array.isArray(path.nodesInOrder) || path.nodesInOrder.length < 2) {
+          return `第 ${idx + 1} 条路径至少需要 2 个地点。`;
+        }
+        if (!["高","中","低"].includes(path.frequency)) {
+          return `请为第 ${idx + 1} 条路径选择高中低频。`;
+        }
+      }
+
+      if (data.strongestDirectedLinks.length < 5 || data.strongestDirectedLinks.length > 10) {
+        return "最强地点联系必须填写 5–10 组。";
+      }
+      const set = new Set();
+      for (const link of data.strongestDirectedLinks) {
+        if (!link.from || !link.to) return "每组最强联系都需要选择起点和终点。";
+        if (link.from === link.to) return `联系「${link.from} → ${link.to}」起终点不能相同。`;
+        if (![1,2,3,4,5].includes(link.weight)) return `联系「${link.from} → ${link.to}」评分无效。`;
+        const key = `${link.from}=>${link.to}`;
+        if (set.has(key)) return `存在重复联系：${link.from} → ${link.to}`;
+        set.add(key);
+      }
+
+      return "";
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function toCsv(data) {
+      const lines = [];
+      lines.push("section,key,value");
+      lines.push(`profile,grade,${data.profile.grade}`);
+      lines.push(`profile,major,${data.profile.major.replace(/,/g, " ")}`);
+      lines.push(`profile,boarding,${data.profile.boarding}`);
+      lines.push(`meta,anonymous,${data.meta.anonymous}`);
+      lines.push(`meta,submitTime,${data.meta.submitTime}`);
+
+      data.familiarity.forEach((f, i) => {
+        lines.push(`familiarity_${i + 1},node,${f.node}`);
+        lines.push(`familiarity_${i + 1},score,${f.score}`);
+      });
+      data.typicalPaths.forEach((path, i) => {
+        lines.push(`typicalPath_${i + 1},nodesInOrder,${path.nodesInOrder.join(" -> ")}`);
+        lines.push(`typicalPath_${i + 1},frequency,${path.frequency}`);
+      });
+      data.strongestDirectedLinks.forEach((e, i) => {
+        lines.push(`strongLink_${i + 1},from,${e.from}`);
+        lines.push(`strongLink_${i + 1},to,${e.to}`);
+        lines.push(`strongLink_${i + 1},weight,${e.weight}`);
+      });
+      return lines.join("\n");
+    }
+
+    function exportData(type) {
+      const data = collectData();
+      const err = validateData(data);
+      if (err) {
+        errorMsg.textContent = err;
+        return;
+      }
+
+      const ts = new Date().toISOString().replace(/[:.]/g, "-");
+      if (type === "json") {
+        downloadFile(`campus_survey_${ts}.json`, JSON.stringify(data, null, 2), "application/json");
+        statusMsg.textContent = "已导出 JSON。";
+      } else {
+        downloadFile(`campus_survey_${ts}.csv`, toCsv(data), "text/csv;charset=utf-8");
+        statusMsg.textContent = "已导出 CSV。";
+      }
+    }
+
+    document.getElementById("addPathBtn").addEventListener("click", () => {
+      const value = pathSelect.value;
+      if (!value) return;
+      state.currentPathNodes.push(value);
+      pathSelect.value = "";
+      errorMsg.textContent = "";
+      renderPath();
+    });
+
+    document.getElementById("clearPathBtn").addEventListener("click", () => {
+      resetCurrentPathEditor();
+    });
+
+    pathFrequencySelect.addEventListener("change", (e) => {
+      state.currentPathFrequency = e.target.value;
+      errorMsg.textContent = "";
+    });
+    savePathBtn.addEventListener("click", saveCurrentPath);
+    pathEdgesBody.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (!target.classList.contains("removePathBtn")) return;
+      const idx = Number(target.dataset.index);
+      state.typicalPaths.splice(idx, 1);
+      renderPath();
+    });
+
+    document.getElementById("addLinkBtn").addEventListener("click", () => addStrongLink());
+
+    linksBody.addEventListener("change", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLSelectElement)) return;
+      if (!target.classList.contains("linkInput")) return;
+      const idx = Number(target.dataset.index);
+      const field = target.dataset.field;
+      state.strongLinks[idx][field] = target.value;
+    });
+
+    linksBody.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.classList.contains("removeLinkBtn")) {
+        const idx = Number(target.dataset.index);
+        removeStrongLink(idx);
+      }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => exportData("json"));
+    document.getElementById("exportCsvBtn").addEventListener("click", () => exportData("csv"));
+
+    initFamiliarityTable();
+    initPathSelector();
+    addStrongLink();
+    addStrongLink();
+    addStrongLink();
+    addStrongLink();
+    addStrongLink();
+  </script>
+</body>
+</html>
