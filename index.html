@@ -25,8 +25,31 @@
     }
     .container {
       max-width: 980px;
-      margin: 24px auto;
+      margin: 0 auto;
       padding: 0 16px 36px;
+    }
+    .map-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      padding: 12px 0 14px;
+      margin-bottom: 16px;
+    }
+    .map-top-bar .container {
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+    .page-below-map.container {
+      padding-top: 8px;
+    }
+    .map-heading {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
     }
     .card {
       background: var(--card);
@@ -118,17 +141,24 @@
     }
     .map-img {
       width: 100%;
+      height: auto;
+      max-height: clamp(200px, 48vh, 520px);
+      object-fit: contain;
       border-radius: 10px;
       border: 1px solid var(--border);
       display: block;
+      background: #f9fafb;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <img src="./Map.png" alt="校园地图" class="map-img" />
+  <div class="map-top-bar" aria-label="校园地图">
+    <div class="container">
+      <p class="map-heading">校园地图（向下滚动时停留在页面最上方）</p>
+      <img src="./Map.png" alt="校园地图" class="map-img" loading="lazy" />
     </div>
+  </div>
+  <div class="container page-below-map">
     <div class="card">
       <h1>校园地点匿名问卷</h1>
       <p class="tip">本问卷不采集姓名、学号、手机号等身份信息，仅用于匿名研究分析。</p>
@@ -189,7 +219,29 @@
       </div>
 
       <div class="card">
-        <h2>3) 典型日路径</h2>
+        <h2>3) 地点关系强度（有向）</h2>
+        <p class="tip">请填写 5 组以上有向联系，每组打 1–5 分（联系强度）。此次联系强度可以理解为：当你【来自】某地时，容易【去往】某地。</p>
+        <div class="actions">
+          <button type="button" id="addLinkBtn" class="secondary">新增一组联系</button>
+          <span class="small">已添加：<span id="linkCount">0</span> 组（要求 5 组以上）</span>
+        </div>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>来自</th>
+                <th>去往</th>
+                <th>强度（1-5）</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="linksBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4) 典型日路径</h2>
         <p class="tip">可添加多条典型日路径。每条路径需至少 2 个节点，并为整条路径选择高中低频。请先按照顺序，把地点添加路径，然后选择出行频率，最后保存为一条路径。</p>
         <div class="inline">
           <div style="min-width:260px; flex:1;">
@@ -227,28 +279,6 @@
               </tr>
             </thead>
             <tbody id="pathEdgesBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>4) 地点关系强度（有向）</h2>
-        <p class="tip">请填写 5 组以上有向联系，每组打 1–5 分（联系强度）。此次联系强度可以理解为：当你【来自】某地时，容易【去往】某地。</p>
-        <div class="actions">
-          <button type="button" id="addLinkBtn" class="secondary">新增一组联系</button>
-          <span class="small">已添加：<span id="linkCount">0</span> 组（要求 5 组以上）</span>
-        </div>
-        <div class="table-wrap" style="margin-top:10px;">
-          <table>
-            <thead>
-              <tr>
-                <th>来自</th>
-                <th>去往</th>
-                <th>强度（1-5）</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="linksBody"></tbody>
           </table>
         </div>
       </div>
