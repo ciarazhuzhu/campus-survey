@@ -172,6 +172,20 @@
         <h2>1) 基本信息（匿名）</h2>
         <div class="row">
           <div>
+            <label for="age">年龄（周岁）</label>
+            <input id="age" type="number" inputmode="numeric" min="10" max="120" step="1" placeholder="例如：20" required />
+          </div>
+          <div>
+            <label for="gender">性别（选填）</label>
+            <select id="gender">
+              <option value="请选择性别">请选择性别</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
             <label for="grade">年级</label>
             <select id="grade" required>
               <option value="">请选择年级</option>
@@ -185,6 +199,8 @@
               <option>博二</option>
               <option>博三</option>
               <option>博四</option>
+              <option>教职工</option>
+              <option>科研助理/访问学生</option>
             </select>
           </div>
           <div>
@@ -446,9 +462,12 @@
     }
 
     function collectData() {
+      const ageRaw = document.getElementById("age").value.trim();
+      const gender = document.getElementById("gender").value.trim();
       const grade = document.getElementById("grade").value.trim();
       const major = document.getElementById("major").value.trim();
       const boarding = document.getElementById("boarding").value.trim();
+      const age = ageRaw === "" ? NaN : Number(ageRaw);
 
       const familiarity = [];
       nodes.forEach((node, idx) => {
@@ -461,7 +480,7 @@
           anonymous: true,
           submitTime: new Date().toISOString()
         },
-        profile: { grade, major, boarding },
+        profile: { age, gender: gender || "", grade, major, boarding },
         familiarity,
         typicalPaths: state.typicalPaths.map((p) => ({ nodesInOrder: [...p.nodesInOrder], frequency: p.frequency })),
         strongestDirectedLinks: state.strongLinks.map((x) => ({
@@ -476,6 +495,9 @@
       errorMsg.textContent = "";
       statusMsg.textContent = "";
 
+      if (!Number.isFinite(data.profile.age) || data.profile.age < 10 || data.profile.age > 120) {
+        return "请填写有效年龄（10–120 周岁）。";
+      }
       if (!data.profile.grade || !data.profile.major || !data.profile.boarding) {
         return "请完整填写年级、专业、是否住校。";
       }
@@ -527,6 +549,8 @@
     function toCsv(data) {
       const lines = [];
       lines.push("section,key,value");
+      lines.push(`profile,age,${data.profile.age}`);
+      lines.push(`profile,gender,${(data.profile.gender || "").replace(/,/g, " ")}`);
       lines.push(`profile,grade,${data.profile.grade}`);
       lines.push(`profile,major,${data.profile.major.replace(/,/g, " ")}`);
       lines.push(`profile,boarding,${data.profile.boarding}`);
