@@ -6,6 +6,9 @@
 
 - `index.html`：问卷页面
 - `Map.png`：地图图片
+- `poi-regions.json`：地图上 POI 可点击区域配置（问卷加载用）
+- `poi-regions2.json`：POI 区域配置备份
+- `annotate-regions.html`：POI 可点击区域标注工具（研究者本地使用，用于编辑并导出 `poi-regions.json`）
 
 ## 使用方式
 

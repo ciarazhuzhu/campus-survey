@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POI 可点击区域标注工具</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+    header h1 { margin: 0 0 4px; font-size: 18px; }
+    header p { margin: 0; font-size: 13px; color: var(--muted); }
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 0;
+    }
+    aside {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .poi-list { list-style: none; margin: 0; padding: 0; }
+    .poi-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      font-size: 13px;
+    }
+    .poi-item:hover { background: rgba(255,255,255,.05); }
+    .poi-item.active { border-color: var(--accent); background: rgba(56,189,248,.12); }
+    .poi-item.done .poi-name::after { content: " ✓"; color: #4ade80; }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.3);
+    }
+    .poi-name { flex: 1; line-height: 1.3; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button, label.file-btn {
+      border: 1px solid var(--border);
+      background: #334155;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary { background: #0284c7; border-color: #0284c7; }
+    button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    label.file-btn { display: inline-block; }
+    label.file-btn input { display: none; }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 10px 0;
+      padding: 10px;
+      background: rgba(0,0,0,.2);
+      border-radius: 8px;
+    }
+    .stats { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    main {
+      position: relative;
+      overflow: auto;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .stage-wrap {
+      position: relative;
+      max-width: 100%;
+      box-shadow: 0 8px 32px rgba(0,0,0,.45);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .stage-wrap img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    .region-rect {
+      fill-opacity: 0.35;
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+    }
+    .region-label {
+      font-size: 11px;
+      fill: #fff;
+      font-weight: 700;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: rgba(0,0,0,.7);
+      stroke-width: 3px;
+    }
+    .draft-rect {
+      fill: rgba(56,189,248,.25);
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+      vector-effect: non-scaling-stroke;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #14532d;
+      color: #bbf7d0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity .25s;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .no-img {
+      color: var(--muted);
+      text-align: center;
+      padding: 40px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>POI 可点击区域标注</h1>
+    <p>在左侧选择地点，然后在地图上拖拽框选可点击范围。坐标以图片比例（0–1）保存，适配不同屏幕。</p>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="toolbar">
+        <button type="button" id="exportBtn" class="primary">导出 JSON</button>
+        <button type="button" id="copyBtn">复制</button>
+        <label class="file-btn">导入<input type="file" id="importFile" accept=".json,application/json" /></label>
+      </div>
+      <div class="hint">
+        <strong>操作说明</strong><br>
+        1. 点击左侧地点名称选中<br>
+        2. 在地图上按住拖拽画矩形<br>
+        3. 已标注地点显示 ✓ 和彩色区域<br>
+        4. 标注会自动缓存到浏览器，刷新不丢失<br>
+        5. 导出 JSON 用于部署（需覆盖项目目录中的 <code>poi-regions.json</code>）
+      </div>
+      <ul class="poi-list" id="poiList"></ul>
+      <div class="stats" id="stats"></div>
+      <button type="button" id="clearSelectedBtn" class="danger" style="width:100%; margin-top:12px;">清除当前地点区域</button>
+    </aside>
+    <main id="mainArea">
+      <div class="no-img" id="noImgMsg">正在加载 Map.png …</div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const NODES = [
+      "图书馆", "西科研楼", "东科研楼", "中心枢纽（含Hall及附近食堂）",
+      "红鸟广场", "学生宿舍A", "学生宿舍B", "北侧餐馆", "南侧餐馆",
+      "菜鸟&超市", "体育馆", "1号门", "2号门", "3号门"
+    ];
+
+    const COLORS = [
+      "#ef4444","#f97316","#eab308","#22c55e","#14b8a6",
+      "#06b6d4","#3b82f6","#6366f1","#a855f7","#ec4899",
+      "#f43f5e","#84cc16","#0ea5e9","#8b5cf6"
+    ];
+
+    const state = {
+      selectedNode: NODES[0],
+      regions: {},
+      imageNatural: { w: 1, h: 1 },
+      drawing: null
+    };
+
+    const mainArea = document.getElementById("mainArea");
+    const poiList = document.getElementById("poiList");
+    const stats = document.getElementById("stats");
+    const toast = document.getElementById("toast");
+
+    function nodeColor(idx) { return COLORS[idx % COLORS.length]; }
+    function nodeIndex(name) { return NODES.indexOf(name); }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function regionToSvg(r) {
+      const { w: iw, h: ih } = state.imageNatural;
+      return { x: r.x * iw, y: r.y * ih, w: r.w * iw, h: r.h * ih };
+    }
+
+    function svgToRegion(x, y, w, h) {
+      const { w: iw, h: ih } = state.imageNatural;
+      return {
+        x: Math.max(0, Math.min(1, x / iw)),
+        y: Math.max(0, Math.min(1, y / ih)),
+        w: Math.max(0.01, Math.min(1, w / iw)),
+        h: Math.max(0.01, Math.min(1, h / ih))
+      };
+    }
+
+    function renderPoiList() {
+      poiList.innerHTML = NODES.map((name, i) => {
+        const done = !!state.regions[name];
+        const active = state.selectedNode === name;
+        return `<li class="poi-item${done ? " done" : ""}${active ? " active" : ""}" data-node="${name}">
+          <span class="swatch" style="background:${nodeColor(i)}"></span>
+          <span class="poi-name">${name}</span>
+        </li>`;
+      }).join("");
+      const doneCount = NODES.filter(n => state.regions[n]).length;
+      stats.textContent = `已标注 ${doneCount} / ${NODES.length} 个地点`;
+    }
+
+    function renderOverlay(svg, draftRect) {
+      const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      NODES.forEach((name, i) => {
+        const r = state.regions[name];
+        if (!r) return;
+        const s = regionToSvg(r);
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("class", "region-rect");
+        rect.setAttribute("x", s.x);
+        rect.setAttribute("y", s.y);
+        rect.setAttribute("width", s.w);
+        rect.setAttribute("height", s.h);
+        rect.setAttribute("fill", nodeColor(i));
+        rect.setAttribute("stroke", nodeColor(i));
+        svg.appendChild(rect);
+
+        const label = document.createElementNS(ns, "text");
+        label.setAttribute("class", "region-label");
+        label.setAttribute("x", s.x + 4);
+        label.setAttribute("y", s.y + 14);
+        label.textContent = name.length > 8 ? name.slice(0, 8) + "…" : name;
+        svg.appendChild(label);
+      });
+
+      if (draftRect) {
+        const dr = document.createElementNS(ns, "rect");
+        dr.setAttribute("class", "draft-rect");
+        dr.setAttribute("x", draftRect.x);
+        dr.setAttribute("y", draftRect.y);
+        dr.setAttribute("width", draftRect.w);
+        dr.setAttribute("height", draftRect.h);
+        svg.appendChild(dr);
+      }
+    }
+
+    function buildStage(img) {
+      state.imageNatural = { w: img.naturalWidth, h: img.naturalHeight };
+      mainArea.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "stage-wrap";
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.classList.add("overlay-svg");
+      svg.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+      wrap.appendChild(img);
+      wrap.appendChild(svg);
+      mainArea.appendChild(wrap);
+
+      let draft = null;
+
+      function clientToSvg(e) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = img.naturalWidth / rect.width;
+        const scaleY = img.naturalHeight / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        if (!state.selectedNode) return;
+        svg.setPointerCapture(e.pointerId);
+        const p = clientToSvg(e);
+        state.drawing = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+        draft = { x: p.x, y: p.y, w: 0, h: 0 };
+        renderOverlay(svg, draft);
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.drawing) return;
+        const p = clientToSvg(e);
+        state.drawing.x1 = p.x;
+        state.drawing.y1 = p.y;
+        const x = Math.min(state.drawing.x0, state.drawing.x1);
+        const y = Math.min(state.drawing.y0, state.drawing.y1);
+        const w = Math.abs(state.drawing.x1 - state.drawing.x0);
+        const h = Math.abs(state.drawing.y1 - state.drawing.y0);
+        draft = { x, y, w, h };
+        renderOverlay(svg, draft);
+      });
+
+      function finishDraw(e) {
+        if (!state.drawing) return;
+        try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+        const x = Math.min(state.drawing.x0, state.drawing.x1);
+        const y = Math.min(state.drawing.y0, state.drawing.y1);
+        const w = Math.abs(state.drawing.x1 - state.drawing.x0);
+        const h = Math.abs(state.drawing.y1 - state.drawing.y0);
+        state.drawing = null;
+        draft = null;
+        if (w > 8 && h > 8) {
+          state.regions[state.selectedNode] = svgToRegion(x, y, w, h);
+          persistStorage();
+          showToast(`已标注：${state.selectedNode}（已自动缓存）`);
+        }
+        renderOverlay(svg, null);
+        renderPoiList();
+      }
+
+      svg.addEventListener("pointerup", finishDraw);
+      svg.addEventListener("pointercancel", finishDraw);
+
+      renderOverlay(svg, null);
+      renderPoiList();
+    }
+
+    function exportData() {
+      return {
+        version: 1,
+        nodes: [...NODES],
+        regions: NODES.filter(n => state.regions[n]).map(n => ({
+          node: n,
+          ...state.regions[n]
+        }))
+      };
+    }
+
+    const POI_STORAGE_KEY = "campus-survey-poi-regions";
+
+    function persistStorage() {
+      try {
+        localStorage.setItem(POI_STORAGE_KEY, JSON.stringify(exportData()));
+      } catch (_) {}
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(POI_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function importData(data, save = true) {
+      state.regions = {};
+      if (data && Array.isArray(data.regions)) {
+        data.regions.forEach(r => {
+          if (r.node && typeof r.x === "number") {
+            state.regions[r.node] = { x: r.x, y: r.y, w: r.w, h: r.h };
+          }
+        });
+      }
+      renderPoiList();
+      const svg = mainArea.querySelector(".overlay-svg");
+      if (svg) renderOverlay(svg, null);
+      if (save) persistStorage();
+    }
+
+    async function loadPoiConfig() {
+      let fromFile = null;
+      try {
+        const r = await fetch("./poi-regions.json");
+        if (r.ok) fromFile = await r.json();
+      } catch (_) {}
+
+      const fromStorage = loadFromStorage();
+      const fileCount = fromFile?.regions?.length || 0;
+      const storageCount = fromStorage?.regions?.length || 0;
+      const data = storageCount >= fileCount ? fromStorage : fromFile;
+      if (data?.regions?.length) importData(data, false);
+    }
+
+    poiList.addEventListener("click", (e) => {
+      const li = e.target.closest(".poi-item");
+      if (!li) return;
+      state.selectedNode = li.dataset.node;
+      renderPoiList();
+    });
+
+    document.getElementById("clearSelectedBtn").addEventListener("click", () => {
+      if (!state.selectedNode) return;
+      delete state.regions[state.selectedNode];
+      persistStorage();
+      renderPoiList();
+      const svg = mainArea.querySelector(".overlay-svg");
+      if (svg) renderOverlay(svg, null);
+      showToast(`已清除：${state.selectedNode}`);
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const json = JSON.stringify(exportData(), null, 2);
+      persistStorage();
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "poi-regions.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已下载并缓存；部署时请用此文件覆盖项目中的 poi-regions.json");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const json = JSON.stringify(exportData(), null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        showToast("已复制到剪贴板");
+      } catch {
+        showToast("复制失败，请使用导出");
+      }
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          importData(JSON.parse(reader.result));
+          showToast("导入成功");
+        } catch {
+          showToast("JSON 格式无效");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    const img = new Image();
+    img.className = "map-img";
+    img.alt = "校园地图";
+    img.onload = () => buildStage(img);
+    img.onerror = () => {
+      mainArea.innerHTML = `<div class="no-img">未找到 Map.png。<br>请将校园地图放在与此 HTML 同目录下，文件名为 <strong>Map.png</strong>。</div>`;
+    };
+    img.src = "./Map.png";
+
+    loadPoiConfig();
+  </script>
+</body>
+</html>
