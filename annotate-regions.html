@@ -36,7 +36,7 @@
     .layout {
       flex: 1;
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: minmax(280px, 360px) 1fr;
       min-height: 0;
     }
     aside {
@@ -67,7 +67,7 @@
       flex-shrink: 0;
       border: 1px solid rgba(255,255,255,.3);
     }
-    .poi-name { flex: 1; line-height: 1.3; }
+    .poi-name { flex: 1; line-height: 1.3; word-break: break-word; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -187,30 +187,63 @@
         <button type="button" id="copyBtn">复制</button>
         <label class="file-btn">导入<input type="file" id="importFile" accept=".json,application/json" /></label>
       </div>
+      <div style="margin-bottom:12px;">
+        <label for="mapSelect" style="font-size:12px;font-weight:600;display:block;margin-bottom:6px;">地图版本</label>
+        <select id="mapSelect" style="width:100%;border:1px solid var(--border);background:#334155;color:var(--text);border-radius:8px;padding:7px 10px;font-size:13px;">
+          <option value="chinese" selected>中文版 Chinese_Map.png</option>
+          <option value="english">英文版 English_Map.png</option>
+          <option value="legacy">旧版 Map.png</option>
+        </select>
+      </div>
       <div class="hint">
         <strong>操作说明</strong><br>
         1. 点击左侧地点名称选中<br>
         2. 在地图上按住拖拽画矩形<br>
         3. 已标注地点显示 ✓ 和彩色区域<br>
         4. 标注会自动缓存到浏览器，刷新不丢失<br>
-        5. 导出 JSON 用于部署（需覆盖项目目录中的 <code>poi-regions.json</code>）
+        5. 导出 JSON 后，用下载文件<strong>覆盖项目目录</strong>中的配置文件（见下方文件名）<br>
+        6. 问卷只读取 JSON 文件，不读浏览器缓存；覆盖文件后请<strong>强制刷新</strong>问卷页
       </div>
+      <div class="stats" id="configName" style="margin-bottom:8px;"></div>
       <ul class="poi-list" id="poiList"></ul>
       <div class="stats" id="stats"></div>
       <button type="button" id="clearSelectedBtn" class="danger" style="width:100%; margin-top:12px;">清除当前地点区域</button>
     </aside>
     <main id="mainArea">
-      <div class="no-img" id="noImgMsg">正在加载 Map.png …</div>
+      <div class="no-img" id="noImgMsg">正在加载 Chinese_Map.png …</div>
     </main>
   </div>
   <div class="toast" id="toast"></div>
 
   <script>
-    const NODES = [
-      "图书馆", "西科研楼", "东科研楼", "中心枢纽（含Hall及附近食堂）",
-      "红鸟广场", "学生宿舍A", "学生宿舍B", "北侧餐馆", "南侧餐馆",
-      "菜鸟&超市", "体育馆", "1号门", "2号门", "3号门"
-    ];
+    const NODE_SETS = {
+      chinese: [
+        "图书馆", "西科研楼", "东科研楼", "中心枢纽（含Hall及附近食堂）",
+        "红鸟广场", "南侧学生宿舍", "北侧学生宿舍", "肯德基等餐馆", "清心餐馆",
+        "菜鸟和超市", "体育馆", "1号门", "2号门", "3号门"
+      ],
+      english: [
+        "Library", "West Building", "East Building",
+        "Central Hub (including Hall and nearby cafeteria)",
+        "Red Bird Square", "South Student Dormitory", "North Student Dormitory",
+        "KFC and other restaurants", "Qingxin Restaurant",
+        "Cainiao Station & Supermarket", "Gymnasium",
+        "Gate 1", "Gate 2", "Gate 3"
+      ],
+      legacy: [
+        "图书馆", "西科研楼", "东科研楼", "中心枢纽（含Hall及附近食堂）",
+        "红鸟广场", "学生宿舍A", "学生宿舍B", "北侧餐馆", "南侧餐馆",
+        "菜鸟&超市", "体育馆", "1号门", "2号门", "3号门"
+      ]
+    };
+
+    function getNodes() {
+      return NODE_SETS[state.mapVariant] || NODE_SETS.chinese;
+    }
+
+    function labelMaxLen() {
+      return state.mapVariant === "english" ? 18 : 8;
+    }
 
     const COLORS = [
       "#ef4444","#f97316","#eab308","#22c55e","#14b8a6",
@@ -218,8 +251,30 @@
       "#f43f5e","#84cc16","#0ea5e9","#8b5cf6"
     ];
 
+    const MAP_VARIANTS = {
+      chinese: {
+        image: "./Chinese_Map.png",
+        configFile: "./poi-regions-chinese.json",
+        exportName: "poi-regions-chinese.json",
+        storageKey: "campus-survey-poi-regions-chinese"
+      },
+      english: {
+        image: "./English_Map.png",
+        configFile: "./poi-regions-english.json",
+        exportName: "poi-regions-english.json",
+        storageKey: "campus-survey-poi-regions-english"
+      },
+      legacy: {
+        image: "./Map.png",
+        configFile: "./poi-regions.json",
+        exportName: "poi-regions.json",
+        storageKey: "campus-survey-poi-regions"
+      }
+    };
+
     const state = {
-      selectedNode: NODES[0],
+      mapVariant: "chinese",
+      selectedNode: NODE_SETS.chinese[0],
       regions: {},
       imageNatural: { w: 1, h: 1 },
       drawing: null
@@ -228,10 +283,20 @@
     const mainArea = document.getElementById("mainArea");
     const poiList = document.getElementById("poiList");
     const stats = document.getElementById("stats");
+    const configName = document.getElementById("configName");
     const toast = document.getElementById("toast");
 
+    function currentMapConfig() {
+      return MAP_VARIANTS[state.mapVariant] || MAP_VARIANTS.chinese;
+    }
+
+    function updateConfigLabel() {
+      const cfg = currentMapConfig();
+      configName.textContent = `配置文件：${cfg.exportName}`;
+    }
+
     function nodeColor(idx) { return COLORS[idx % COLORS.length]; }
-    function nodeIndex(name) { return NODES.indexOf(name); }
+    function nodeIndex(name) { return getNodes().indexOf(name); }
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -255,7 +320,8 @@
     }
 
     function renderPoiList() {
-      poiList.innerHTML = NODES.map((name, i) => {
+      const nodes = getNodes();
+      poiList.innerHTML = nodes.map((name, i) => {
         const done = !!state.regions[name];
         const active = state.selectedNode === name;
         return `<li class="poi-item${done ? " done" : ""}${active ? " active" : ""}" data-node="${name}">
@@ -263,15 +329,17 @@
           <span class="poi-name">${name}</span>
         </li>`;
       }).join("");
-      const doneCount = NODES.filter(n => state.regions[n]).length;
-      stats.textContent = `已标注 ${doneCount} / ${NODES.length} 个地点`;
+      const doneCount = nodes.filter(n => state.regions[n]).length;
+      stats.textContent = `已标注 ${doneCount} / ${nodes.length} 个地点`;
     }
 
     function renderOverlay(svg, draftRect) {
       const ns = "http://www.w3.org/2000/svg";
       svg.innerHTML = "";
 
-      NODES.forEach((name, i) => {
+      const nodes = getNodes();
+      const maxLen = labelMaxLen();
+      nodes.forEach((name, i) => {
         const r = state.regions[name];
         if (!r) return;
         const s = regionToSvg(r);
@@ -289,7 +357,7 @@
         label.setAttribute("class", "region-label");
         label.setAttribute("x", s.x + 4);
         label.setAttribute("y", s.y + 14);
-        label.textContent = name.length > 8 ? name.slice(0, 8) + "…" : name;
+        label.textContent = name.length > maxLen ? name.slice(0, maxLen) + "…" : name;
         svg.appendChild(label);
       });
 
@@ -379,27 +447,28 @@
     }
 
     function exportData() {
+      const cfg = currentMapConfig();
+      const nodes = getNodes();
       return {
         version: 1,
-        nodes: [...NODES],
-        regions: NODES.filter(n => state.regions[n]).map(n => ({
+        map: cfg.image.replace("./", ""),
+        nodes: [...nodes],
+        regions: nodes.filter(n => state.regions[n]).map(n => ({
           node: n,
           ...state.regions[n]
         }))
       };
     }
 
-    const POI_STORAGE_KEY = "campus-survey-poi-regions";
-
     function persistStorage() {
       try {
-        localStorage.setItem(POI_STORAGE_KEY, JSON.stringify(exportData()));
+        localStorage.setItem(currentMapConfig().storageKey, JSON.stringify(exportData()));
       } catch (_) {}
     }
 
     function loadFromStorage() {
       try {
-        const raw = localStorage.getItem(POI_STORAGE_KEY);
+        const raw = localStorage.getItem(currentMapConfig().storageKey);
         return raw ? JSON.parse(raw) : null;
       } catch {
         return null;
@@ -422,17 +491,44 @@
     }
 
     async function loadPoiConfig() {
+      const cfg = currentMapConfig();
       let fromFile = null;
       try {
-        const r = await fetch("./poi-regions.json");
+        const r = await fetch(`${cfg.configFile}?t=${Date.now()}`, { cache: "no-store" });
         if (r.ok) fromFile = await r.json();
       } catch (_) {}
 
       const fromStorage = loadFromStorage();
-      const fileCount = fromFile?.regions?.length || 0;
-      const storageCount = fromStorage?.regions?.length || 0;
-      const data = storageCount >= fileCount ? fromStorage : fromFile;
+      const data = fromFile?.regions?.length ? fromFile : fromStorage;
       if (data?.regions?.length) importData(data, false);
+      else {
+        state.regions = {};
+        renderPoiList();
+      }
+    }
+
+    function loadMapImage() {
+      const cfg = currentMapConfig();
+      mainArea.innerHTML = `<div class="no-img" id="noImgMsg">正在加载 ${cfg.image.replace("./", "")} …</div>`;
+      const img = new Image();
+      img.className = "map-img";
+      img.alt = "校园地图";
+      img.onload = () => buildStage(img);
+      img.onerror = () => {
+        const fileName = cfg.image.replace("./", "");
+        mainArea.innerHTML = `<div class="no-img">未找到 ${fileName}。<br>请将地图放在与此 HTML 同目录下。</div>`;
+      };
+      img.src = cfg.image;
+    }
+
+    async function switchMapVariant(variant) {
+      state.mapVariant = variant;
+      state.drawing = null;
+      state.selectedNode = getNodes()[0];
+      document.getElementById("mapSelect").value = variant;
+      updateConfigLabel();
+      await loadPoiConfig();
+      loadMapImage();
     }
 
     poiList.addEventListener("click", (e) => {
@@ -453,16 +549,21 @@
     });
 
     document.getElementById("exportBtn").addEventListener("click", () => {
+      const cfg = currentMapConfig();
       const json = JSON.stringify(exportData(), null, 2);
       persistStorage();
       const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "poi-regions.json";
+      a.download = cfg.exportName;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("已下载并缓存；部署时请用此文件覆盖项目中的 poi-regions.json");
+      showToast(`已下载 ${cfg.exportName}；请复制到 School 项目目录覆盖同名文件，再运行 node sync-poi-data.js`);
+    });
+
+    document.getElementById("mapSelect").addEventListener("change", (e) => {
+      switchMapVariant(e.target.value);
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
@@ -491,16 +592,9 @@
       e.target.value = "";
     });
 
-    const img = new Image();
-    img.className = "map-img";
-    img.alt = "校园地图";
-    img.onload = () => buildStage(img);
-    img.onerror = () => {
-      mainArea.innerHTML = `<div class="no-img">未找到 Map.png。<br>请将校园地图放在与此 HTML 同目录下，文件名为 <strong>Map.png</strong>。</div>`;
-    };
-    img.src = "./Map.png";
-
-    loadPoiConfig();
+    updateConfigLabel();
+    const initialVariant = new URLSearchParams(location.search).get("map");
+    switchMapVariant(NODE_SETS[initialVariant] ? initialVariant : "chinese");
   </script>
 </body>
 </html>

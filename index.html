@@ -496,72 +496,108 @@
       color: var(--muted);
     }
     .export-summary strong { color: var(--text); }
+
+    .wizard-header.is-hidden { display: none; }
+    .lang-picker { text-align: center; padding: 48px 24px; }
+    .lang-picker h2 { font-size: 22px; margin-bottom: 8px; }
+    .lang-options {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .lang-btn {
+      width: auto;
+      min-width: 200px;
+      padding: 18px 36px;
+      font-size: 18px;
+    }
+    .lang-btn.is-current {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .change-lang-btn {
+      width: auto;
+      padding: 4px 10px;
+      font-size: 12px;
+      margin-left: 8px;
+      vertical-align: middle;
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .change-lang-btn:hover { color: var(--primary); border-color: #bfdbfe; }
   </style>
 </head>
 <body>
-  <div class="wizard-header">
+  <div class="wizard-header is-hidden" id="wizardHeader">
     <div class="container">
-      <h1>校园路线认知研究交互问卷</h1>
-      <p class="small" style="margin:0 0 10px;">请认真填写，填写时间＞=3分钟。</p>
+      <h1 id="surveyTitle">校园路线认知研究交互问卷</h1>
+      <p class="small" style="margin:0 0 10px;">
+        <span id="surveySubtitle">请认真填写，填写时间＞=3分钟。</span>
+        <button type="button" class="change-lang-btn" id="changeLangBtn" hidden>更换语言</button>
+      </p>
       <nav class="wizard-nav" id="wizardNav">
-        <button type="button" class="wizard-nav-btn active" data-goto="1">1 基本信息</button>
-        <button type="button" class="wizard-nav-btn" data-goto="2">2 印象深刻</button>
-        <button type="button" class="wizard-nav-btn" data-goto="3">3 地点连接</button>
-        <button type="button" class="wizard-nav-btn" data-goto="4">4 典型路径</button>
-        <button type="button" class="wizard-nav-btn" data-goto="5">5 导出</button>
+        <button type="button" class="wizard-nav-btn" data-goto="1" id="navBtn1">1 基本信息</button>
+        <button type="button" class="wizard-nav-btn" data-goto="2" id="navBtn2">2 印象深刻</button>
+        <button type="button" class="wizard-nav-btn" data-goto="3" id="navBtn3">3 地点连接</button>
+        <button type="button" class="wizard-nav-btn" data-goto="4" id="navBtn4">4 典型路径</button>
+        <button type="button" class="wizard-nav-btn" data-goto="5" id="navBtn5">5 导出</button>
       </nav>
     </div>
   </div>
 
   <div class="container">
     <form id="surveyForm" novalidate>
+      <!-- 第 0 步：选择语言 -->
+      <section class="wizard-page active" data-page="0">
+        <div class="card lang-picker">
+          <h2 id="langPickerTitle">选择问卷语言 / Choose language</h2>
+          <p class="tip" id="langPickerTip">请选择您希望使用的问卷语言。<br>Please select your preferred survey language.</p>
+          <div class="lang-options">
+            <button type="button" class="lang-btn" data-locale="zh">中文版</button>
+            <button type="button" class="lang-btn secondary" data-locale="en">English</button>
+          </div>
+        </div>
+      </section>
+
       <!-- 第 1 步：基本信息 -->
-      <section class="wizard-page active" data-page="1">
+      <section class="wizard-page" data-page="1">
         <div class="card">
-          <h2>1) 基本信息（匿名）</h2>
+          <h2 id="page1Title">1) 基本信息（匿名）</h2>
           <div class="row">
             <div>
-              <label for="age">年龄（周岁）</label>
+              <label for="age" id="labelAge">年龄（周岁）</label>
               <input id="age" type="number" inputmode="numeric" min="10" max="120" step="1" placeholder="例如：20" required />
             </div>
             <div>
-              <label for="gender">性别（选填）</label>
-              <select id="gender">
-                <option value="请选择性别">请选择性别</option>
-                <option value="男">男</option>
-                <option value="女">女</option>
-              </select>
+              <label for="gender" id="labelGender">性别（选填）</label>
+              <select id="gender"></select>
             </div>
           </div>
           <div class="row">
             <div>
-              <label for="grade">年级</label>
-              <select id="grade" required>
-                <option value="">请选择年级</option>
-                <option>大一</option><option>大二</option><option>大三</option><option>大四</option>
-                <option>研一</option><option>研二</option>
-                <option>博一</option><option>博二</option><option>博三</option><option>博四</option>
-                <option>教职工</option><option>科研助理/访问学生</option>
-              </select>
+              <label for="grade" id="labelGrade">年级</label>
+              <select id="grade" required></select>
             </div>
             <div>
-              <label for="major">专业</label>
+              <label for="major" id="labelMajor">专业</label>
               <input id="major" type="text" maxlength="50" placeholder="例如：智能交通" required />
             </div>
             <div>
-              <label for="boarding">是否住校</label>
-              <select id="boarding" required>
-                <option value="">请选择</option>
-                <option value="是">是</option>
-                <option value="否">否</option>
-              </select>
+              <label for="boarding" id="labelBoarding">是否住校</label>
+              <select id="boarding" required></select>
             </div>
           </div>
         </div>
         <div class="wizard-footer">
           <span class="page-error" id="pageError1"></span>
+          <button type="button" class="secondary" id="backToLangBtn" style="width:auto;">← 更换语言</button>
           <div class="actions">
-            <button type="button" class="nextPageBtn" data-next="2">下一页 →</button>
+            <button type="button" class="nextPageBtn" data-next="2" id="btnNext1">下一页 →</button>
           </div>
         </div>
       </section>
@@ -571,11 +607,11 @@
         <div class="split-layout">
           <div class="map-slot" id="mapSlot2"></div>
           <aside class="sidebar-panel">
-            <h2>2) 印象深刻程度</h2>
-            <p class="tip">点击地图上各地点区域 0–5 次（不点即为 0）。每次点击 +1，显示由小变大的圆圈。开启<b>擦除模式</b>后点击可 -1。</p>
+            <h2 id="page2Title">2) 印象深刻程度</h2>
+            <p class="tip" id="page2Tip">点击地图上各地点区域 0–5 次（不点即为 0）。每次点击 +1，显示由小变大的圆圈。开启<b>擦除模式</b>后点击可 -1。</p>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>地点</th><th>分数</th></tr></thead>
+                <thead><tr><th id="thLocation">地点</th><th id="thScore">分数</th></tr></thead>
                 <tbody id="impressionBody"></tbody>
               </table>
             </div>
@@ -583,9 +619,9 @@
         </div>
         <div class="wizard-footer">
           <span class="page-error" id="pageError2"></span>
-          <button type="button" class="secondary prevPageBtn" data-prev="1">← 上一页</button>
+          <button type="button" class="secondary prevPageBtn" data-prev="1" id="btnPrev2">← 上一页</button>
           <div class="actions">
-            <button type="button" class="nextPageBtn" data-next="3">下一页 →</button>
+            <button type="button" class="nextPageBtn" data-next="3" id="btnNext2">下一页 →</button>
           </div>
         </div>
       </section>
@@ -595,12 +631,12 @@
         <div class="split-layout">
           <div class="map-slot" id="mapSlot3"></div>
           <aside class="sidebar-panel">
-            <h2>3) 地点连接关系（有向）</h2>
-            <p class="tip">点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条、最多 15 条。</p>
-            <p class="small">已标注：<span id="edgeCount">0</span> 条</p>
+            <h2 id="page3Title">3) 地点连接关系（有向）</h2>
+            <p class="tip" id="page3Tip">当您想到某个地点时，更容易联想到哪些其他地点？请标注这种<b>心理联想</b>的强弱（有方向：A→B 表示「从 A 更容易想到 B」）。点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条、最多 15 条。</p>
+            <p class="small"><span id="page3CountPrefix"></span><span id="edgeCount">0</span><span id="page3CountSuffix"></span></p>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>起点 → 终点</th><th>强度</th><th></th></tr></thead>
+                <thead><tr><th id="thEdge">起点 → 终点</th><th id="thWeight">强度</th><th></th></tr></thead>
                 <tbody id="edgesBody"></tbody>
               </table>
             </div>
@@ -608,9 +644,9 @@
         </div>
         <div class="wizard-footer">
           <span class="page-error" id="pageError3"></span>
-          <button type="button" class="secondary prevPageBtn" data-prev="2">← 上一页</button>
+          <button type="button" class="secondary prevPageBtn" data-prev="2" id="btnPrev3">← 上一页</button>
           <div class="actions">
-            <button type="button" class="nextPageBtn" data-next="4">下一页 →</button>
+            <button type="button" class="nextPageBtn" data-next="4" id="btnNext3">下一页 →</button>
           </div>
         </div>
       </section>
@@ -620,11 +656,11 @@
         <div class="split-layout">
           <div class="map-slot" id="mapSlot4"></div>
           <aside class="sidebar-panel">
-            <h2>4) 典型日路径</h2>
-            <p class="tip">在地图上<b>依次点击</b>地点组成路径（至少 2 个节点），填写频率后保存。每次保存去程后，须<b>填写回程频率并确认有回程</b>，或点击<b>无回程</b>。擦除模式可撤销上一节点，也可用下拉框添加。</p>
+            <h2 id="page4Title">4) 典型日路径</h2>
+            <p class="tip" id="page4Tip">在地图上<b>依次点击</b>地点组成路径（至少 2 个节点），填写频率后保存。每次保存去程后，须<b>填写回程频率并确认有回程</b>，或点击<b>无回程</b>。擦除模式可撤销上一节点，也可用下拉框添加。</p>
             <div class="inline" style="margin-top:10px;">
               <div style="min-width:160px; flex:1;">
-                <label for="pathSelect">或从列表添加</label>
+                <label for="pathSelect" id="labelPathSelect">或从列表添加</label>
                 <select id="pathSelect"></select>
               </div>
               <div style="width:100px;"><button type="button" id="addPathBtn" class="secondary">添加</button></div>
@@ -632,15 +668,15 @@
             <div class="inline" style="margin-top:8px;">
               <div style="width:100px;"><button type="button" id="clearPathBtn" class="danger">清空</button></div>
               <div style="min-width:120px; flex:1;">
-                <label for="pathFrequency">每周走几次</label>
+                <label for="pathFrequency" id="labelPathFreq">每周走几次</label>
                 <input type="number" id="pathFrequency" min="0" max="30" step="1" placeholder="例如：5" />
               </div>
               <div style="width:120px;"><button type="button" id="savePathBtn">保存路径</button></div>
             </div>
-            <p class="small" style="margin-top:10px;">当前路径：<span id="pathPreview">未添加</span></p>
+            <p class="small" style="margin-top:10px;"><span id="pathPreviewPrefix"></span><span id="pathPreview">未添加</span></p>
             <div id="pathEdgesWrap" class="table-wrap" style="margin-top:10px; display:none;">
               <table>
-                <thead><tr><th>#</th><th>路径</th><th>频率</th><th>类型</th><th></th></tr></thead>
+                <thead><tr><th>#</th><th id="thPath">路径</th><th id="thFreq">频率</th><th id="thType">类型</th><th></th></tr></thead>
                 <tbody id="pathEdgesBody"></tbody>
               </table>
             </div>
@@ -648,9 +684,9 @@
         </div>
         <div class="wizard-footer">
           <span class="page-error" id="pageError4"></span>
-          <button type="button" class="secondary prevPageBtn" data-prev="3">← 上一页</button>
+          <button type="button" class="secondary prevPageBtn" data-prev="3" id="btnPrev4">← 上一页</button>
           <div class="actions">
-            <button type="button" class="nextPageBtn" data-next="5">下一页 →</button>
+            <button type="button" class="nextPageBtn" data-next="5" id="btnNext4">下一页 →</button>
           </div>
         </div>
       </section>
@@ -658,8 +694,8 @@
       <!-- 第 5 步：导出 -->
       <section class="wizard-page" data-page="5">
         <div class="card">
-          <h2>5) 导出</h2>
-          <p class="tip">确认无误后导出数据。您也可以点击上方步骤 1–5 返回修改。</p>
+          <h2 id="page5Title">5) 导出</h2>
+          <p class="tip" id="page5Tip">确认无误后导出数据。您也可以点击上方步骤 1–5 返回修改。</p>
           <div class="export-summary" id="exportSummary"></div>
           <div class="actions">
             <button type="button" id="exportJsonBtn">导出 JSON</button>
@@ -669,7 +705,7 @@
           <div id="errorMsg" class="error"></div>
         </div>
         <div class="wizard-footer">
-          <button type="button" class="secondary prevPageBtn" data-prev="4">← 上一页</button>
+          <button type="button" class="secondary prevPageBtn" data-prev="4" id="btnPrev5">← 上一页</button>
         </div>
       </section>
     </form>
@@ -682,7 +718,7 @@
       <div class="map-status" id="mapStatus">点击地图上的地点区域进行标注</div>
     </div>
     <div class="map-stage-wrap" id="mapStage">
-      <img src="./Map.png" alt="校园地图" class="map-img" id="mapImg" />
+      <img src="" alt="校园地图" class="map-img" id="mapImg" />
       <svg class="map-overlay" id="mapSvg" aria-hidden="true"></svg>
     </div>
     <div class="legend-dots" id="impressionLegend"></div>
@@ -693,41 +729,429 @@
     const surveyStartTime = Date.now();
     const NS = "http://www.w3.org/2000/svg";
 
-    const nodes = [
-      "图书馆", "西科研楼", "东科研楼", "中心枢纽（含Hall及附近食堂）",
-      "红鸟广场", "学生宿舍A", "学生宿舍B", "北侧餐馆", "南侧餐馆",
-      "菜鸟&超市", "体育馆", "1号门", "2号门", "3号门"
-    ];
+    const LOCALES = {
+      zh: {
+        htmlLang: "zh-CN",
+        title: "校园路线认知研究交互问卷",
+        mapImage: "./Chinese_Map.png",
+        poiConfig: "./poi-regions-chinese.json",
+        nodeLabelMax: 6,
+        grades: ["大一", "大二", "大三", "大四", "研一", "研二", "博一", "博二", "博三", "博四", "教职工", "科研助理/访问学生"],
+        genders: [{ v: "男", l: "男" }, { v: "女", l: "女" }],
+        boarding: [{ v: "是", l: "是" }, { v: "否", l: "否" }]
+      },
+      en: {
+        htmlLang: "en",
+        title: "Campus Route Cognition Survey",
+        mapImage: "./English_Map.png",
+        poiConfig: "./poi-regions-english.json",
+        nodeLabelMax: 14,
+        grades: ["Year 1", "Year 2", "Year 3", "Year 4", "Master's Year 1", "Master's Year 2", "PhD Year 1", "PhD Year 2", "PhD Year 3", "PhD Year 4", "Faculty/Staff", "Research Assistant / Visiting Student"],
+        genders: [{ v: "Male", l: "Male" }, { v: "Female", l: "Female" }],
+        boarding: [{ v: "Yes", l: "Yes" }, { v: "No", l: "No" }]
+      }
+    };
 
-    const POI_REGIONS = [
-      { node: "图书馆", x: 0.2901934191361083, y: 0.42352890891255335, w: 0.027351606758533594, h: 0.03398403381853965 },
-      { node: "西科研楼", x: 0.13609070357060732, y: 0.4664561113209972, w: 0.024683125663500255, h: 0.030406786851866433 },
-      { node: "东科研楼", x: 0.4116077184426834, y: 0.4655618081081991, w: 0.022014644568466916, h: 0.03130109006466453 },
-      { node: "中心枢纽（含Hall及附近食堂）", x: 0.28819211557346125, y: 0.49060267333683455, w: 0.026684454674426393, h: 0.030406786851866433 },
-      { node: "红鸟广场", x: 0.3335556579820513, y: 0.7195477713277534, w: 0.02401604992423032, h: 0.033089730605741455 },
-      { node: "学生宿舍A", x: 0.7051367198613742, y: 0.7901988168341885, w: 0.02268174575601595, h: 0.02951248363906834 },
-      { node: "学生宿舍B", x: 0.681787822021251, y: 0.6086525012822304, w: 0.02468310021522123, h: 0.03308973060574156 },
-      { node: "北侧餐馆", x: 0.7678451476290297, y: 0.6694660408704824, w: 0.02334889784012308, h: 0.03308979883670313 },
-      { node: "南侧餐馆", x: 0.6244162037539877, y: 0.7168648275738783, w: 0.025350252299328357, h: 0.02772384309799131 },
-      { node: "菜鸟&超市", x: 0.8579051821552189, y: 0.7293853454768979, w: 0.02334889784012308, h: 0.02772374075154911 },
-      { node: "体育馆", x: 0.7678451476290297, y: 0.5380014557757953, w: 0.022681847549132283, h: 0.03219542739294336 },
-      { node: "1号门", x: 0.2995329884514692, y: 0.8626384687662199, w: 0.026684454674426393, h: 0.03219546150842419 },
-      { node: "2号门", x: 0.48832552563165943, y: 0.8501180873251233, w: 0.024683100215221153, h: 0.030406718620904865 },
-      { node: "3号门", x: 0.7304869721607025, y: 0.8599555591278255, w: 0.026017302590319383, h: 0.030406786851866433 }
-    ];
+    // POI_CONFIG_START
+    const POI_CONFIG = {
+      "zh": {
+        "version": 1,
+        "nodes": [
+          "图书馆",
+          "西科研楼",
+          "东科研楼",
+          "中心枢纽（含Hall及附近食堂）",
+          "红鸟广场",
+          "南侧学生宿舍",
+          "北侧学生宿舍",
+          "肯德基等餐馆",
+          "清心餐馆",
+          "菜鸟和超市",
+          "体育馆",
+          "1号门",
+          "2号门",
+          "3号门"
+        ],
+        "regions": [
+          {
+            "node": "图书馆",
+            "x": 0.2918266111591696,
+            "y": 0.39529768437719287,
+            "w": 0.026083342344290633,
+            "h": 0.03301156911783225
+          },
+          {
+            "node": "西科研楼",
+            "x": 0.1391652249134948,
+            "y": 0.4681534392486371,
+            "w": 0.024643841911764712,
+            "h": 0.031918530380179534
+          },
+          {
+            "node": "东科研楼",
+            "x": 0.40999743187716264,
+            "y": 0.4674742258766801,
+            "w": 0.02597521085640138,
+            "h": 0.03043865488763739
+          },
+          {
+            "node": "中心枢纽（含Hall及附近食堂）",
+            "x": 0.28909291198096887,
+            "y": 0.49096331348171074,
+            "w": 0.02737416198096887,
+            "h": 0.03331744004030296
+          },
+          {
+            "node": "红鸟广场",
+            "x": 0.3321528979238754,
+            "y": 0.7192824628006981,
+            "w": 0.02585018382352942,
+            "h": 0.03186455315856706
+          },
+          {
+            "node": "南侧学生宿舍",
+            "x": 0.7496857428633219,
+            "y": 0.7867539898162975,
+            "w": 0.027989159818339063,
+            "h": 0.034954749095881435
+          },
+          {
+            "node": "北侧学生宿舍",
+            "x": 0.6526580071366782,
+            "y": 0.5950224005469692,
+            "w": 0.027536359212802754,
+            "h": 0.031050396732578825
+          },
+          {
+            "node": "肯德基等餐馆",
+            "x": 0.765331017517301,
+            "y": 0.6687237985570089,
+            "w": 0.02313000108131493,
+            "h": 0.03283614314759169
+          },
+          {
+            "node": "清心餐馆",
+            "x": 0.6253041198096886,
+            "y": 0.7128771658360171,
+            "w": 0.02335978049307956,
+            "h": 0.03163065186491298
+          },
+          {
+            "node": "菜鸟和超市",
+            "x": 0.8583511299740485,
+            "y": 0.7272890840065492,
+            "w": 0.02683012543252595,
+            "h": 0.030735529606506103
+          },
+          {
+            "node": "体育馆",
+            "x": 0.7636279465830451,
+            "y": 0.5397722161247953,
+            "w": 0.025704882136678125,
+            "h": 0.03002932762374283
+          },
+          {
+            "node": "1号门",
+            "x": 0.30124756704152256,
+            "y": 0.8584312420158694,
+            "w": 0.02759380406574391,
+            "h": 0.03239982727289074
+          },
+          {
+            "node": "2号门",
+            "x": 0.4890347913062284,
+            "y": 0.8477392540347973,
+            "w": 0.02541089965397923,
+            "h": 0.03284963745299488
+          },
+          {
+            "node": "3号门",
+            "x": 0.7294415008650519,
+            "y": 0.8720469961676173,
+            "w": 0.028590641219723194,
+            "h": 0.03260673995573873
+          }
+        ],
+        "map": "Chinese_Map.png"
+      },
+      "en": {
+        "version": 1,
+        "map": "English_Map.png",
+        "nodes": [
+          "Library",
+          "West Building",
+          "East Building",
+          "Central Hub (including Hall and nearby cafeteria)",
+          "Red Bird Square",
+          "South Student Dormitory",
+          "North Student Dormitory",
+          "KFC and other restaurants",
+          "Qingxin Restaurant",
+          "Cainiao Station & Supermarket",
+          "Gymnasium",
+          "Gate 1",
+          "Gate 2",
+          "Gate 3"
+        ],
+        "regions": [
+          {
+            "node": "Library",
+            "x": 0.29021331900557623,
+            "y": 0.3949797312332505,
+            "w": 0.025917024860594766,
+            "h": 0.03531796325499948
+          },
+          {
+            "node": "West Building",
+            "x": 0.13622139289033458,
+            "y": 0.4708545776453401,
+            "w": 0.028127904275092944,
+            "h": 0.030253190274861935
+          },
+          {
+            "node": "East Building",
+            "x": 0.40822853740706316,
+            "y": 0.47001286752256655,
+            "w": 0.0247516844795539,
+            "h": 0.02897611284720542
+          },
+          {
+            "node": "Central Hub (including Hall and nearby cafeteria)",
+            "x": 0.2863542634758364,
+            "y": 0.4921440388541133,
+            "w": 0.02800084223977695,
+            "h": 0.03226555470632056
+          },
+          {
+            "node": "Red Bird Square",
+            "x": 0.32935568657063197,
+            "y": 0.7197637406758836,
+            "w": 0.02812064358736056,
+            "h": 0.031317421464575675
+          },
+          {
+            "node": "South Student Dormitory",
+            "x": 0.7481013301579926,
+            "y": 0.7914010119871132,
+            "w": 0.03024076440520444,
+            "h": 0.03034993856483586
+          },
+          {
+            "node": "North Student Dormitory",
+            "x": 0.6516793970724907,
+            "y": 0.5966563790984994,
+            "w": 0.024167199117100396,
+            "h": 0.032589661477733387
+          },
+          {
+            "node": "KFC and other restaurants",
+            "x": 0.6214858271375465,
+            "y": 0.7137605092829984,
+            "w": 0.026054977927509278,
+            "h": 0.03423438240729103
+          },
+          {
+            "node": "Qingxin Restaurant",
+            "x": 0.7629058724442379,
+            "y": 0.669643289054866,
+            "w": 0.024225284618959134,
+            "h": 0.0314141697545496
+          },
+          {
+            "node": "Cainiao Station & Supermarket",
+            "x": 0.8570007551115242,
+            "y": 0.727223033832877,
+            "w": 0.025720986291821516,
+            "h": 0.035487272762453885
+          },
+          {
+            "node": "Gymnasium",
+            "x": 0.7604372386152417,
+            "y": 0.5394346029933921,
+            "w": 0.02907905436802971,
+            "h": 0.03397316202436122
+          },
+          {
+            "node": "Gate 1",
+            "x": 0.3002911535780669,
+            "y": 0.8579783477327038,
+            "w": 0.02700975836431224,
+            "h": 0.03633382029972626
+          },
+          {
+            "node": "Gate 2",
+            "x": 0.486328125,
+            "y": 0.8472537997890888,
+            "w": 0.026806459107806716,
+            "h": 0.03554532173643824
+          },
+          {
+            "node": "Gate 3",
+            "x": 0.7297862453531598,
+            "y": 0.8745561672197444,
+            "w": 0.026708439823420145,
+            "h": 0.03334913555402909
+          }
+        ]
+      }
+    };
+    // POI_CONFIG_END
+
+    const COPY = {
+      zh: {
+        subtitle: "请认真填写，填写时间＞=3分钟。",
+        nav: ["1 基本信息", "2 印象深刻", "3 地点连接", "4 典型路径", "5 导出"],
+        page1Title: "1) 基本信息（匿名）", labelAge: "年龄（周岁）", phAge: "例如：20",
+        labelGender: "性别（选填）", phGender: "请选择性别",
+        labelGrade: "年级", phGrade: "请选择年级", labelMajor: "专业", phMajor: "例如：智能交通",
+        labelBoarding: "是否住校", phBoarding: "请选择",
+        btnNext: "下一页 →", btnPrev: "← 上一页",
+        changeLanguage: "更换语言", backToLanguage: "← 更换语言",
+        changeLanguageConfirm: "更换语言将清空当前已填内容，确定返回吗？",
+        page2Title: "2) 印象深刻程度",
+        page2Tip: "点击地图上各地点区域 0–5 次（不点即为 0）。每次点击 +1，显示由小变大的圆圈。开启<b>擦除模式</b>后点击可 -1。",
+        thLocation: "地点", thScore: "分数", notScored: "未标注", scoreTitle: "分数 {n}",
+        page3Title: "3) 地点连接关系（有向）",
+        page3Tip: "当您想到某个地点时，更容易联想到哪些其他地点？请标注这种<b>心理联想</b>的强弱（有方向：A→B 表示「从 A 更容易想到 B」）。点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条、最多 15 条。",
+        page3Count: "已标注：", page3Unit: " 条", thEdge: "起点 → 终点", thWeight: "强度",
+        noEdges: "暂无连接，请在地图上标注", delete: "删除",
+        page4Title: "4) 典型日路径",
+        page4Tip: "在地图上<b>依次点击</b>地点组成路径（至少 2 个节点），填写频率后保存。每次保存去程后，须<b>填写回程频率并确认有回程</b>，或点击<b>无回程</b>。擦除模式可撤销上一节点，也可用下拉框添加。",
+        labelPathSelect: "或从列表添加", phPathSelect: "请选择地点", add: "添加", clear: "清空",
+        labelPathFreq: "每周走几次", phPathFreq: "例如：5", savePath: "保存路径",
+        pathPreviewLabel: "当前路径：", pathEmpty: "未添加",
+        thPath: "路径", thFreq: "频率", thType: "类型", freqUnit: " 次/周",
+        typeOutbound: "去程", typeReturn: "↩ 回程",
+        confirmReturn: "确认有回程", noReturn: "无回程",
+        page5Title: "5) 导出",
+        page5Tip: "确认无误后导出数据。您也可以点击上方步骤 1–5 返回修改。",
+        exportJson: "导出 JSON", exportCsv: "导出 CSV",
+        exportSummaryTitle: "填写摘要",
+        exportSummary: "印象深刻已标注 {imp} 处 · 地点连接 {edges} 条 · 典型路径 {paths} 条去程",
+        exportedJson: "已导出 JSON。", exportedCsv: "已导出 CSV。",
+        eraseOff: "🧽 擦除模式：关", eraseOn: "🧽 擦除模式：开",
+        legendImp: "点击次数 → 圆圈大小：", legendEdge: "点击次数 → 弧线粗细：",
+        mapDefault: "点击地图上的地点区域进行标注",
+        modeAnnotate: "标注", modeErase: "擦除",
+        statusImp: "{mode}模式 · 点击地点区域调整印象深刻程度（0–5）",
+        statusPathEmpty: "{mode}模式 · 在地图上依次点击地点组成路径",
+        statusPathN: "{mode}模式 · 当前路径 {n} 个节点 · 继续点击添加，或保存",
+        statusEdgePickEnd: "已选起点 <strong>{from}</strong>，请点击终点",
+        statusEdgeAdjust: "{mode} · 当前边 <strong>{from} → {to}</strong>，点击弧线调整强度",
+        statusEdgeStart: "{mode} · 点击起点，再点终点（可含反向）",
+        errAge: "请填写有效年龄（10–120 周岁）。",
+        errProfile: "请完整填写年级、专业、是否住校。",
+        errEdges: "地点连接需标注 8–15 条，当前 {n} 条。",
+        errReturnPending: "请为每条去程确认是否有回程：填写回程频率后点「确认有回程」，或点「无回程」。",
+        errPathsMin: "请至少保存 3 条去程路径。",
+        errPathsStart: "路径出发节点不能全部相同。",
+        errReturnFreq: "请填写回程每周走几次，或点击「无回程」。",
+        errReturnFreqRange: "回程频率请填写 0–30 之间的数字。",
+        errReturnFirst: "请先确认上一条路径是否有回程，再保存下一条。",
+        errPathMin: "当前路径至少需要 2 个地点后才能保存。",
+        errPathFreq: "请填写每周走几次后再保存。",
+        errPathFreqRange: "每周走几次请填写 0–30 之间的数字。",
+        errImpInvalid: "地点「{node}」印象深刻程度无效。",
+        errPathsStartExport: "路径的出发节点不能全部相同，请添加从不同地点出发的路径。",
+        errPathNodes: "第 {n} 条路径至少需要 2 个地点。",
+        errPathFreqInvalid: "第 {n} 条路径频率无效。",
+        errEdgesExport: "地点连接关系必须标注 8–15 条（强度 ≥ 1）。",
+        errEdgeSame: "连接「{from} → {to}」起终点不能相同。",
+        errEdgeWeight: "连接「{from} → {to}」强度无效。",
+        errEdgeDup: "连接存在重复：{from} → {to}",
+        errTooFast: "填写时间过短（不足 2 分钟），请认真作答后再提交。",
+        errPoiLoad: "地图区域数据缺失。请运行 node sync-poi-data.js 将 poi-regions-*.json 同步到 index.html。"
+      },
+      en: {
+        subtitle: "Please answer carefully. Estimated time: ≥ 3 minutes.",
+        nav: ["1 Basic info", "2 Impressions", "3 Connections", "4 Typical paths", "5 Export"],
+        page1Title: "1) Basic information (anonymous)", labelAge: "Age (years)", phAge: "e.g. 20",
+        labelGender: "Gender (optional)", phGender: "Select gender",
+        labelGrade: "Year / status", phGrade: "Select year", labelMajor: "Major", phMajor: "e.g. Intelligent Transportation",
+        labelBoarding: "On-campus housing", phBoarding: "Select",
+        btnNext: "Next →", btnPrev: "← Previous",
+        changeLanguage: "Change language", backToLanguage: "← Change language",
+        changeLanguageConfirm: "Changing language will clear your current answers. Go back?",
+        page2Title: "2) How memorable are places?",
+        page2Tip: "Click each place on the map 0–5 times (no click = 0). Each click adds +1 and shows a larger circle. In <b>erase mode</b>, clicks subtract 1.",
+        thLocation: "Place", thScore: "Score", notScored: "Not rated", scoreTitle: "Score {n}",
+        page3Title: "3) Directed place connections",
+        page3Tip: "When you think of one place, which other places come to mind more easily? Mark the strength of these <b>mental associations</b> (directed: A→B means thinking of A more readily brings B to mind). Click start → end; then <b>click the arc</b> 1–5 times to set strength (line thickness). A→B and B→A are drawn separately. Minimum 8, maximum 15 links.",
+        page3Count: "Marked: ", page3Unit: " links", thEdge: "Start → End", thWeight: "Strength",
+        noEdges: "No connections yet — mark them on the map", delete: "Delete",
+        page4Title: "4) Typical daily paths",
+        page4Tip: "<b>Click places in order</b> on the map to build a path (≥ 2 stops), enter frequency, then save. After each outbound path, <b>enter return frequency and confirm</b>, or click <b>No return</b>. Erase mode removes the last stop; you can also add from the list.",
+        labelPathSelect: "Or add from list", phPathSelect: "Select a place", add: "Add", clear: "Clear",
+        labelPathFreq: "Times per week", phPathFreq: "e.g. 5", savePath: "Save path",
+        pathPreviewLabel: "Current path: ", pathEmpty: "None",
+        thPath: "Path", thFreq: "Frequency", thType: "Type", freqUnit: " /week",
+        typeOutbound: "Outbound", typeReturn: "↩ Return",
+        confirmReturn: "Confirm return", noReturn: "No return",
+        page5Title: "5) Export",
+        page5Tip: "Export when ready. You can return to steps 1–5 above to edit.",
+        exportJson: "Export JSON", exportCsv: "Export CSV",
+        exportSummaryTitle: "Summary",
+        exportSummary: "Impressions: {imp} · Connections: {edges} · Outbound paths: {paths}",
+        exportedJson: "JSON exported.", exportedCsv: "CSV exported.",
+        eraseOff: "🧽 Erase mode: Off", eraseOn: "🧽 Erase mode: On",
+        legendImp: "Clicks → circle size: ", legendEdge: "Clicks → arc thickness: ",
+        mapDefault: "Click places on the map to annotate",
+        modeAnnotate: "Annotate", modeErase: "Erase",
+        statusImp: "{mode} mode · Click places to adjust impression (0–5)",
+        statusPathEmpty: "{mode} mode · Click places in order to build a path",
+        statusPathN: "{mode} mode · Current path: {n} stops · Keep clicking or save",
+        statusEdgePickEnd: "Start: <strong>{from}</strong> — click the destination",
+        statusEdgeAdjust: "{mode} · Edge <strong>{from} → {to}</strong> — click arc to adjust strength",
+        statusEdgeStart: "{mode} · Click start, then end (reverse allowed)",
+        errAge: "Please enter a valid age (10–120).",
+        errProfile: "Please complete year, major, and housing fields.",
+        errEdges: "Mark 8–15 connections; currently {n}.",
+        errReturnPending: "For each outbound path, confirm return frequency or click No return.",
+        errPathsMin: "Save at least 3 outbound paths.",
+        errPathsStart: "Outbound paths cannot all start at the same place.",
+        errReturnFreq: "Enter return frequency per week, or click No return.",
+        errReturnFreqRange: "Return frequency must be 0–30.",
+        errReturnFirst: "Confirm the previous path's return before saving another.",
+        errPathMin: "A path needs at least 2 places before saving.",
+        errPathFreq: "Enter times per week before saving.",
+        errPathFreqRange: "Times per week must be 0–30.",
+        errImpInvalid: "Invalid impression score for \"{node}\".",
+        errPathsStartExport: "Paths cannot all start at the same place — add paths from different origins.",
+        errPathNodes: "Path {n} needs at least 2 places.",
+        errPathFreqInvalid: "Invalid frequency for path {n}.",
+        errEdgesExport: "Mark 8–15 connections (strength ≥ 1).",
+        errEdgeSame: "Connection \"{from} → {to}\" cannot start and end at the same place.",
+        errEdgeWeight: "Invalid strength for \"{from} → {to}\".",
+        errEdgeDup: "Duplicate connection: {from} → {to}",
+        errTooFast: "Survey completed too quickly (under 2 minutes). Please answer carefully.",
+        errPoiLoad: "Map regions missing. Run node sync-poi-data.js to embed poi-regions-*.json into index.html."
+      }
+    };
+
+    let surveyLocale = null;
+    let nodes = [];
+
+    function t(key, params = {}) {
+      let s = COPY[surveyLocale]?.[key] ?? COPY.zh[key] ?? key;
+      for (const [k, v] of Object.entries(params)) s = s.split(`{${k}}`).join(String(v));
+      return s;
+    }
+
+    function localeCfg() { return LOCALES[surveyLocale] || LOCALES.zh; }
 
     const mapState = {
       step: 1,
       referenceOnly: false,
       eraseMode: false,
-      regions: POI_REGIONS,
+      regions: [],
+      poiSource: "",
       imageNatural: { w: 1, h: 1 },
-      impressions: Object.fromEntries(nodes.map(n => [n, 0])),
+      impressions: {},
       edges: {},
       edgeDraft: { from: null, to: null }
     };
 
-    const wizardState = { page: 1, maxReached: 1 };
+    const wizardState = { page: 0, maxReached: 0 };
     const mapWidget = document.getElementById("mapWidget");
 
     const mapImg = document.getElementById("mapImg");
@@ -779,7 +1203,7 @@
         const d = impressionLegendDiameter(level);
         return `<span class="legend-dot">${level} <span style="width:${d}px;height:${d}px"></span></span>`;
       }).join("");
-      el.innerHTML = `<span>点击次数 → 圆圈大小：</span>${items}`;
+      el.innerHTML = `<span>${t("legendImp")}</span>${items}`;
     }
 
     function edgeStroke(weight) {
@@ -794,7 +1218,7 @@
         const sw = edgeStroke(w);
         return `<span class="legend-line">${w} <span class="legend-line-bar" style="border-top-width:${sw}px"></span></span>`;
       }).join("");
-      el.innerHTML = `<span>点击次数 → 弧线粗细：</span>${items}`;
+      el.innerHTML = `<span>${t("legendEdge")}</span>${items}`;
     }
 
     function edgeHash(from, to) {
@@ -904,39 +1328,41 @@
     }
 
     function updateStatus() {
+      if (!surveyLocale) {
+        mapStatus.textContent = t("mapDefault");
+        return;
+      }
+      const mode = mapState.eraseMode ? t("modeErase") : t("modeAnnotate");
       if (wizardState.page === 4) {
-        const mode = mapState.eraseMode ? "擦除" : "标注";
         const n = state.currentPathNodes.length;
         mapStatus.innerHTML = n
-          ? `${mode}模式 · 当前路径 ${n} 个节点 · 继续点击添加，或保存`
-          : `${mode}模式 · 在地图上依次点击地点组成路径`;
+          ? t("statusPathN", { mode, n })
+          : t("statusPathEmpty", { mode });
         return;
       }
       if (mapState.step === 1) {
-        const mode = mapState.eraseMode ? "擦除" : "标注";
-        mapStatus.innerHTML = `${mode}模式 · 点击地点区域调整印象深刻程度（0–5）`;
+        mapStatus.innerHTML = t("statusImp", { mode });
       } else {
         const { from, to } = mapState.edgeDraft;
-        const mode = mapState.eraseMode ? "擦除" : "标注";
         if (from && !to) {
-          mapStatus.innerHTML = `已选起点 <strong>${from}</strong>，请点击终点`;
+          mapStatus.innerHTML = t("statusEdgePickEnd", { from });
         } else if (from && to) {
-          mapStatus.innerHTML = `${mode} · 当前边 <strong>${from} → ${to}</strong>，点击弧线调整强度`;
+          mapStatus.innerHTML = t("statusEdgeAdjust", { mode, from, to });
         } else {
-          mapStatus.innerHTML = `${mode} · 点击起点，再点终点（可含反向）`;
+          mapStatus.innerHTML = t("statusEdgeStart", { mode });
         }
       }
     }
 
     function renderImpressionScoreDots(score) {
       if (!score) {
-        return `<span class="impression-score-empty">未标注</span>`;
+        return `<span class="impression-score-empty">${t("notScored")}</span>`;
       }
       const dots = [1, 2, 3, 4, 5].map((level) => {
         const on = level <= score ? " is-on" : "";
         return `<span class="imp-dot imp-dot--${level}${on}" title="${level}"></span>`;
       }).join("");
-      return `<span class="impression-score-dots" title="分数 ${score}">${dots}</span>`;
+      return `<span class="impression-score-dots" title="${t("scoreTitle", { n: score })}">${dots}</span>`;
     }
 
     function renderImpressionTable() {
@@ -961,14 +1387,14 @@
       const active = getActiveEdges();
       edgeCount.textContent = String(active.length);
       if (active.length === 0) {
-        edgesBody.innerHTML = `<tr><td colspan="3" class="small">暂无连接，请在地图上标注</td></tr>`;
+        edgesBody.innerHTML = `<tr><td colspan="3" class="small">${t("noEdges")}</td></tr>`;
         return;
       }
       edgesBody.innerHTML = active.map(e => `
         <tr>
           <td>${e.from} → ${e.to}</td>
           <td>${e.weight}</td>
-          <td><button type="button" class="danger removeEdgeBtn" data-from="${e.from}" data-to="${e.to}">删除</button></td>
+          <td><button type="button" class="danger removeEdgeBtn" data-from="${e.from}" data-to="${e.to}">${t("delete")}</button></td>
         </tr>
       `).join("");
     }
@@ -1139,7 +1565,8 @@
           lbl.setAttribute("x", cx);
           lbl.setAttribute("y", s.y - 4);
           lbl.setAttribute("text-anchor", "middle");
-          lbl.textContent = r.node.length > 6 ? r.node.slice(0, 6) + "…" : r.node;
+          const maxLen = localeCfg().nodeLabelMax || 6;
+          lbl.textContent = r.node.length > maxLen ? r.node.slice(0, maxLen) + "…" : r.node;
           gVisual.appendChild(lbl);
         }
       });
@@ -1198,7 +1625,7 @@
     }
 
     function handleNodeClick(node) {
-      if (wizardState.page === 1 || wizardState.page === 5) return;
+      if (wizardState.page <= 1 || wizardState.page === 5) return;
       if (wizardState.page === 4) {
         if (mapState.eraseMode) {
           if (state.currentPathNodes.length) state.currentPathNodes.pop();
@@ -1268,22 +1695,22 @@
         const grade = document.getElementById("grade").value.trim();
         const major = document.getElementById("major").value.trim();
         const boarding = document.getElementById("boarding").value.trim();
-        if (!Number.isFinite(age) || age < 10 || age > 120) return "请填写有效年龄（10–120 周岁）。";
-        if (!grade || !major || !boarding) return "请完整填写年级、专业、是否住校。";
+        if (!Number.isFinite(age) || age < 10 || age > 120) return t("errAge");
+        if (!grade || !major || !boarding) return t("errProfile");
         return "";
       }
       if (page === 3) {
         const n = getActiveEdges().length;
-        if (n < 8 || n > 15) return `地点连接需标注 8–15 条，当前 ${n} 条。`;
+        if (n < 8 || n > 15) return t("errEdges", { n });
         return "";
       }
       if (page === 4) {
         const pending = state.typicalPaths.filter(p => p.isReverse && !p.confirmed);
-        if (pending.length) return "请为每条去程确认是否有回程：填写回程频率后点「确认有回程」，或点「无回程」。";
+        if (pending.length) return t("errReturnPending");
         const outbound = state.typicalPaths.filter(p => !p.isReverse);
-        if (outbound.length < 3) return "请至少保存 3 条去程路径。";
+        if (outbound.length < 3) return t("errPathsMin");
         const starts = new Set(outbound.map(p => p.nodesInOrder[0]));
-        if (starts.size < 2) return "路径出发节点不能全部相同。";
+        if (starts.size < 2) return t("errPathsStart");
         return "";
       }
       return "";
@@ -1305,6 +1732,7 @@
       mapState.referenceOnly = false;
       mapState.step = page === 3 ? 2 : page === 4 ? 0 : 1;
       if (page === 2) mapState.edgeDraft = { from: null, to: null };
+      tryInitMap();
       renderMapOverlay();
       updateStatus();
     }
@@ -1314,11 +1742,53 @@
       const edges = getActiveEdges().length;
       const paths = state.typicalPaths.filter(p => !p.isReverse).length;
       document.getElementById("exportSummary").innerHTML =
-        `<strong>填写摘要</strong><br>` +
-        `印象深刻已标注 ${imp} 处 · 地点连接 ${edges} 条 · 典型路径 ${paths} 条去程`;
+        `<strong>${t("exportSummaryTitle")}</strong><br>` +
+        t("exportSummary", { imp, edges, paths });
+    }
+
+    function hasSurveyProgress() {
+      if (wizardState.maxReached > 1) return true;
+      if (document.getElementById("age").value.trim()) return true;
+      if (document.getElementById("major").value.trim()) return true;
+      if (Object.values(mapState.impressions).some(v => v > 0)) return true;
+      if (getActiveEdges().length > 0) return true;
+      if (state.typicalPaths.length > 0) return true;
+      return false;
+    }
+
+    function updateLanguagePickerState() {
+      document.querySelectorAll("[data-locale]").forEach(btn => {
+        btn.classList.toggle("is-current", btn.dataset.locale === surveyLocale);
+      });
+    }
+
+    function returnToLanguagePicker() {
+      if (hasSurveyProgress()) {
+        const msg = surveyLocale ? t("changeLanguageConfirm") : (COPY.zh.changeLanguageConfirm);
+        if (!confirm(msg)) return;
+      }
+      surveyLocale = null;
+      wizardState.maxReached = 0;
+      clearPageErrors();
+      errorMsg.textContent = "";
+      statusMsg.textContent = "";
+      goToPage(0);
+      updateLanguagePickerState();
     }
 
     function goToPage(page, skipValidate = false) {
+      if (page === 0) {
+        wizardState.page = 0;
+        document.querySelectorAll(".wizard-page").forEach(el => {
+          el.classList.toggle("active", Number(el.dataset.page) === 0);
+        });
+        document.getElementById("wizardHeader").classList.add("is-hidden");
+        document.getElementById("changeLangBtn").hidden = true;
+        mapWidget.hidden = true;
+        updateLanguagePickerState();
+        return;
+      }
+      if (!surveyLocale) return;
       if (!skipValidate && page > wizardState.page) {
         const err = validatePage(wizardState.page);
         if (err) {
@@ -1334,6 +1804,11 @@
       document.querySelectorAll(".wizard-page").forEach(el => {
         el.classList.toggle("active", Number(el.dataset.page) === page);
       });
+      document.getElementById("wizardHeader").classList.remove("is-hidden");
+      const changeLangBtn = document.getElementById("changeLangBtn");
+      changeLangBtn.hidden = false;
+      changeLangBtn.textContent = t("changeLanguage");
+      document.getElementById("backToLangBtn").textContent = t("backToLanguage");
       document.querySelectorAll(".wizard-nav-btn").forEach(btn => {
         const n = Number(btn.dataset.goto);
         btn.classList.toggle("active", n === page);
@@ -1360,7 +1835,7 @@
       mapState.eraseMode = !mapState.eraseMode;
       const btn = document.getElementById("eraseModeBtn");
       btn.classList.toggle("erase-on", mapState.eraseMode);
-      btn.textContent = mapState.eraseMode ? "🧽 擦除模式：开" : "🧽 擦除模式：关";
+      btn.textContent = mapState.eraseMode ? t("eraseOn") : t("eraseOff");
       updateStatus();
     });
 
@@ -1372,6 +1847,67 @@
       renderMapOverlay();
     });
 
+    let mapReady = { img: false, poi: false };
+
+    function applyPoiData(data) {
+      if (!data) return false;
+      if (Array.isArray(data.nodes) && data.nodes.length) {
+        nodes = data.nodes;
+        mapState.impressions = Object.fromEntries(nodes.map(n => [n, 0]));
+      }
+      if (Array.isArray(data.regions) && data.regions.length) {
+        mapState.regions = data.regions;
+      }
+      return mapState.regions.length > 0 && nodes.length > 0;
+    }
+
+    function setMapImage() {
+      const mapSrc = localeCfg().mapImage;
+      const mapKey = mapSrc.replace(/^\.\//, "");
+      if (mapImg.dataset.mapFile !== mapKey) {
+        mapReady.img = false;
+        mapImg.dataset.mapFile = mapKey;
+        mapImg.src = mapSrc;
+      }
+      if (mapImg.complete && mapImg.naturalWidth) {
+        mapReady.img = true;
+      }
+    }
+
+    function waitForMapImage() {
+      if (mapImg.complete && mapImg.naturalWidth) {
+        mapReady.img = true;
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const done = () => {
+          if (mapImg.naturalWidth) mapReady.img = true;
+          resolve();
+        };
+        mapImg.addEventListener("load", done, { once: true });
+        mapImg.addEventListener("error", done, { once: true });
+      });
+    }
+
+    async function loadPoiRegions() {
+      if (!surveyLocale) return;
+      mapReady.poi = false;
+      mapState.regions = [];
+      nodes = [];
+      mapState.impressions = {};
+      setMapImage();
+      const data = POI_CONFIG[surveyLocale];
+      const ok = applyPoiData(data);
+      await waitForMapImage();
+      if (!ok) {
+        mapStatus.textContent = t("errPoiLoad");
+      } else {
+        mapState.poiSource = localeCfg().poiConfig;
+      }
+      mapReady.poi = true;
+      tryInitMap();
+    }
+
     function initMap() {
       mapState.imageNatural = { w: mapImg.naturalWidth, h: mapImg.naturalHeight };
       renderImpressionTable();
@@ -1380,22 +1916,130 @@
       updateStatus();
     }
 
-    mapImg.addEventListener("load", initMap);
-    if (mapImg.complete && mapImg.naturalWidth) initMap();
+    function tryInitMap() {
+      if (!mapReady.img || !mapReady.poi) return;
+      initMap();
+    }
 
-    // --- Path section (unchanged logic) ---
+    function populateProfileSelects() {
+      const cfg = localeCfg();
+      const genderEl = document.getElementById("gender");
+      genderEl.innerHTML = `<option value="">${t("phGender")}</option>` +
+        cfg.genders.map(g => `<option value="${g.v}">${g.l}</option>`).join("");
+      const gradeEl = document.getElementById("grade");
+      gradeEl.innerHTML = `<option value="">${t("phGrade")}</option>` +
+        cfg.grades.map(g => `<option value="${g}">${g}</option>`).join("");
+      const boardingEl = document.getElementById("boarding");
+      boardingEl.innerHTML = `<option value="">${t("phBoarding")}</option>` +
+        cfg.boarding.map(b => `<option value="${b.v}">${b.l}</option>`).join("");
+    }
+
+    function applyStaticUI() {
+      if (!surveyLocale) return;
+      const cfg = localeCfg();
+      document.documentElement.lang = cfg.htmlLang;
+      document.title = cfg.title;
+      document.getElementById("surveyTitle").textContent = cfg.title;
+      document.getElementById("surveySubtitle").textContent = t("subtitle");
+      COPY[surveyLocale].nav.forEach((text, i) => {
+        document.getElementById(`navBtn${i + 1}`).textContent = text;
+      });
+      document.getElementById("page1Title").textContent = t("page1Title");
+      document.getElementById("labelAge").textContent = t("labelAge");
+      document.getElementById("age").placeholder = t("phAge");
+      document.getElementById("labelGender").textContent = t("labelGender");
+      document.getElementById("labelGrade").textContent = t("labelGrade");
+      document.getElementById("labelMajor").textContent = t("labelMajor");
+      document.getElementById("major").placeholder = t("phMajor");
+      document.getElementById("labelBoarding").textContent = t("labelBoarding");
+      ["btnNext1", "btnNext2", "btnNext3", "btnNext4"].forEach(id => {
+        document.getElementById(id).textContent = t("btnNext");
+      });
+      ["btnPrev2", "btnPrev3", "btnPrev4", "btnPrev5"].forEach(id => {
+        document.getElementById(id).textContent = t("btnPrev");
+      });
+      document.getElementById("page2Title").textContent = t("page2Title");
+      document.getElementById("page2Tip").innerHTML = t("page2Tip");
+      document.getElementById("thLocation").textContent = t("thLocation");
+      document.getElementById("thScore").textContent = t("thScore");
+      document.getElementById("page3Title").textContent = t("page3Title");
+      document.getElementById("page3Tip").innerHTML = t("page3Tip");
+      document.getElementById("page3CountPrefix").textContent = t("page3Count");
+      document.getElementById("page3CountSuffix").textContent = t("page3Unit");
+      document.getElementById("thEdge").textContent = t("thEdge");
+      document.getElementById("thWeight").textContent = t("thWeight");
+      document.getElementById("page4Title").textContent = t("page4Title");
+      document.getElementById("page4Tip").innerHTML = t("page4Tip");
+      document.getElementById("labelPathSelect").textContent = t("labelPathSelect");
+      document.getElementById("addPathBtn").textContent = t("add");
+      document.getElementById("clearPathBtn").textContent = t("clear");
+      document.getElementById("labelPathFreq").textContent = t("labelPathFreq");
+      document.getElementById("pathFrequency").placeholder = t("phPathFreq");
+      document.getElementById("savePathBtn").textContent = t("savePath");
+      document.getElementById("pathPreviewPrefix").textContent = t("pathPreviewLabel");
+      document.getElementById("thPath").textContent = t("thPath");
+      document.getElementById("thFreq").textContent = t("thFreq");
+      document.getElementById("thType").textContent = t("thType");
+      document.getElementById("page5Title").textContent = t("page5Title");
+      document.getElementById("page5Tip").textContent = t("page5Tip");
+      document.getElementById("exportJsonBtn").textContent = t("exportJson");
+      document.getElementById("exportCsvBtn").textContent = t("exportCsv");
+      const eraseBtn = document.getElementById("eraseModeBtn");
+      eraseBtn.textContent = mapState.eraseMode ? t("eraseOn") : t("eraseOff");
+      mapStatus.textContent = t("mapDefault");
+    }
+
+    async function selectLocale(locale) {
+      if (!LOCALES[locale]) return;
+      surveyLocale = locale;
+      mapState.edges = {};
+      mapState.edgeDraft = { from: null, to: null };
+      mapState.eraseMode = false;
+      state.currentPathNodes = [];
+      state.typicalPaths = [];
+      document.getElementById("age").value = "";
+      document.getElementById("major").value = "";
+      document.getElementById("gender").value = "";
+      document.getElementById("grade").value = "";
+      document.getElementById("boarding").value = "";
+      pathFrequencyInput.value = "";
+      clearPageErrors();
+      errorMsg.textContent = "";
+      statusMsg.textContent = "";
+      applyStaticUI();
+      populateProfileSelects();
+      mapReady = { img: false, poi: false };
+      await loadPoiRegions();
+      initPathSelector();
+      renderImpressionLegend();
+      renderEdgeLegend();
+      renderImpressionTable();
+      renderEdgesTable();
+      renderPath();
+      document.getElementById("eraseModeBtn").classList.remove("erase-on");
+      wizardState.maxReached = 1;
+      updateLanguagePickerState();
+      goToPage(1, true);
+    }
+
+    mapImg.addEventListener("load", () => {
+      mapReady.img = true;
+      tryInitMap();
+    });
+
+    // --- Path section ---
     function createNodeOptions(selectedValue) {
       return nodes.map(n => `<option value="${n}" ${selectedValue === n ? "selected" : ""}>${n}</option>`).join("");
     }
 
     function initPathSelector() {
-      pathSelect.innerHTML = `<option value="">请选择地点</option>${createNodeOptions("")}`;
+      pathSelect.innerHTML = `<option value="">${t("phPathSelect")}</option>${createNodeOptions("")}`;
     }
 
     function renderPath() {
       pathPreview.innerHTML = state.currentPathNodes.length
         ? state.currentPathNodes.map(n => `<span class="tag">${n}</span>`).join("")
-        : "未添加";
+        : t("pathEmpty");
       if (state.typicalPaths.length === 0) {
         pathEdgesWrap.style.display = "none";
         pathEdgesBody.innerHTML = "";
@@ -1404,15 +2048,15 @@
         pathEdgesBody.innerHTML = state.typicalPaths.map((path, idx) => {
           const isReverse = path.isReverse;
           const isPending = isReverse && !path.confirmed;
-          const typeLabel = isReverse ? "↩ 回程" : "去程";
+          const typeLabel = isReverse ? t("typeReturn") : t("typeOutbound");
           const rowStyle = isPending ? ' style="background:#fffbeb;"' : "";
           let freqCell, actionCell;
           if (isPending) {
-            freqCell = `<input type="number" class="reverseFreqInput" data-index="${idx}" min="0" max="30" step="1" placeholder="例如：5" style="width:70px;" /> 次/周`;
-            actionCell = `<button type="button" class="secondary confirmReverseBtn" data-index="${idx}">确认有回程</button> <button type="button" class="secondary noReturnBtn" data-index="${idx}">无回程</button>`;
+            freqCell = `<input type="number" class="reverseFreqInput" data-index="${idx}" min="0" max="30" step="1" placeholder="${t("phPathFreq")}" style="width:70px;" />${t("freqUnit")}`;
+            actionCell = `<button type="button" class="secondary confirmReverseBtn" data-index="${idx}">${t("confirmReturn")}</button> <button type="button" class="secondary noReturnBtn" data-index="${idx}">${t("noReturn")}</button>`;
           } else {
-            freqCell = `${path.frequency} 次/周`;
-            actionCell = `<button type="button" class="danger removePathBtn" data-index="${idx}">删除</button>`;
+            freqCell = `${path.frequency}${t("freqUnit")}`;
+            actionCell = `<button type="button" class="danger removePathBtn" data-index="${idx}">${t("delete")}</button>`;
           }
           return `<tr${rowStyle}><td>${idx + 1}</td><td>${path.nodesInOrder.join(" → ")}</td><td>${freqCell}</td><td>${typeLabel}</td><td>${actionCell}</td></tr>`;
         }).join("");
@@ -1436,13 +2080,13 @@
       const input = pathEdgesBody.querySelector(`.reverseFreqInput[data-index="${idx}"]`);
       const freqRaw = input ? input.value.trim() : "";
       if (freqRaw === "") {
-        if (pageErr) pageErr.textContent = "请填写回程每周走几次，或点击「无回程」。";
+        if (pageErr) pageErr.textContent = t("errReturnFreq");
         if (input) input.focus();
         return;
       }
       const freq = Number(freqRaw);
       if (!Number.isFinite(freq) || freq < 0 || freq > 30) {
-        if (pageErr) pageErr.textContent = "回程频率请填写 0–30 之间的数字。";
+        if (pageErr) pageErr.textContent = t("errReturnFreqRange");
         if (input) input.focus();
         return;
       }
@@ -1464,22 +2108,22 @@
       const pageErr = document.getElementById("pageError4");
       const pendingReverse = state.typicalPaths.filter(p => p.isReverse && !p.confirmed);
       if (pendingReverse.length) {
-        if (pageErr) pageErr.textContent = "请先确认上一条路径是否有回程，再保存下一条。";
+        if (pageErr) pageErr.textContent = t("errReturnFirst");
         return;
       }
       if (state.currentPathNodes.length < 2) {
-        if (pageErr) pageErr.textContent = "当前路径至少需要 2 个地点后才能保存。";
+        if (pageErr) pageErr.textContent = t("errPathMin");
         return;
       }
       const freqRaw = pathFrequencyInput.value.trim();
       if (freqRaw === "") {
-        if (pageErr) pageErr.textContent = "请填写每周走几次后再保存。";
+        if (pageErr) pageErr.textContent = t("errPathFreq");
         pathFrequencyInput.focus();
         return;
       }
       const freq = Number(freqRaw);
       if (!Number.isFinite(freq) || freq < 0 || freq > 30) {
-        if (pageErr) pageErr.textContent = "每周走几次请填写 0–30 之间的数字。";
+        if (pageErr) pageErr.textContent = t("errPathFreqRange");
         pathFrequencyInput.focus();
         return;
       }
@@ -1513,6 +2157,10 @@
       return {
         meta: {
           anonymous: true,
+          locale: surveyLocale,
+          mapImage: localeCfg().mapImage,
+          poiConfig: localeCfg().poiConfig,
+          poiSource: mapState.poiSource || localeCfg().poiConfig,
           submitTime: new Date().toISOString(),
           durationSeconds: Math.round((Date.now() - surveyStartTime) / 1000)
         },
@@ -1532,49 +2180,49 @@
       statusMsg.textContent = "";
 
       if (!Number.isFinite(data.profile.age) || data.profile.age < 10 || data.profile.age > 120) {
-        return "请填写有效年龄（10–120 周岁）。";
+        return t("errAge");
       }
       if (!data.profile.grade || !data.profile.major || !data.profile.boarding) {
-        return "请完整填写年级、专业、是否住校。";
+        return t("errProfile");
       }
 
       for (const item of data.impressions) {
         if (!Number.isInteger(item.score) || item.score < 0 || item.score > 5) {
-          return `地点「${item.node}」印象深刻程度无效。`;
+          return t("errImpInvalid", { node: item.node });
         }
       }
 
       const pendingReverse = state.typicalPaths.filter(p => p.isReverse && !p.confirmed);
-      if (pendingReverse.length > 0) return "请为每条去程确认是否有回程：填写回程频率后点「确认有回程」，或点「无回程」。";
+      if (pendingReverse.length > 0) return t("errReturnPending");
 
       const outboundPaths = data.typicalPaths.filter(p => !p.isReverse);
-      if (outboundPaths.length < 3) return "请至少保存 3 条去程路径。";
+      if (outboundPaths.length < 3) return t("errPathsMin");
       const startNodes = new Set(outboundPaths.map(p => p.nodesInOrder[0]));
-      if (startNodes.size < 2) return "路径的出发节点不能全部相同，请添加从不同地点出发的路径。";
+      if (startNodes.size < 2) return t("errPathsStartExport");
 
       for (const [idx, path] of data.typicalPaths.entries()) {
         if (!Array.isArray(path.nodesInOrder) || path.nodesInOrder.length < 2) {
-          return `第 ${idx + 1} 条路径至少需要 2 个地点。`;
+          return t("errPathNodes", { n: idx + 1 });
         }
         if (!Number.isFinite(path.frequency) || path.frequency < 0 || path.frequency > 30) {
-          return `第 ${idx + 1} 条路径频率无效。`;
+          return t("errPathFreqInvalid", { n: idx + 1 });
         }
       }
 
       if (data.transitionFrequency.length < 8 || data.transitionFrequency.length > 15) {
-        return "地点连接关系必须标注 8–15 条（强度 ≥ 1）。";
+        return t("errEdgesExport");
       }
       const setA = new Set();
       for (const link of data.transitionFrequency) {
-        if (link.from === link.to) return `连接「${link.from} → ${link.to}」起终点不能相同。`;
-        if (![1,2,3,4,5].includes(link.weight)) return `连接「${link.from} → ${link.to}」强度无效。`;
+        if (link.from === link.to) return t("errEdgeSame", { from: link.from, to: link.to });
+        if (![1,2,3,4,5].includes(link.weight)) return t("errEdgeWeight", { from: link.from, to: link.to });
         const key = `${link.from}=>${link.to}`;
-        if (setA.has(key)) return `连接存在重复：${link.from} → ${link.to}`;
+        if (setA.has(key)) return t("errEdgeDup", { from: link.from, to: link.to });
         setA.add(key);
       }
 
       if (data.meta.durationSeconds < 120) {
-        return "填写时间过短（不足 2 分钟），请认真作答后再提交。";
+        return t("errTooFast");
       }
       return "";
     }
@@ -1599,6 +2247,9 @@
       lines.push(`profile,major,${data.profile.major.replace(/,/g, " ")}`);
       lines.push(`profile,boarding,${data.profile.boarding}`);
       lines.push(`meta,anonymous,${data.meta.anonymous}`);
+      lines.push(`meta,locale,${data.meta.locale || ""}`);
+      lines.push(`meta,mapImage,${(data.meta.mapImage || "").replace(/,/g, " ")}`);
+      lines.push(`meta,poiConfig,${data.meta.poiConfig || ""}`);
       lines.push(`meta,submitTime,${data.meta.submitTime}`);
       lines.push(`meta,durationSeconds,${data.meta.durationSeconds}`);
       data.impressions.forEach((f, i) => {
@@ -1625,10 +2276,10 @@
       const ts = new Date().toISOString().replace(/[:.]/g, "-");
       if (type === "json") {
         downloadFile(`campus_survey_${ts}.json`, JSON.stringify(data, null, 2), "application/json");
-        statusMsg.textContent = "已导出 JSON。";
+        statusMsg.textContent = t("exportedJson");
       } else {
         downloadFile(`campus_survey_${ts}.csv`, toCsv(data), "text/csv;charset=utf-8");
-        statusMsg.textContent = "已导出 CSV。";
+        statusMsg.textContent = t("exportedCsv");
       }
     }
 
@@ -1662,12 +2313,19 @@
     document.getElementById("exportJsonBtn").addEventListener("click", () => exportData("json"));
     document.getElementById("exportCsvBtn").addEventListener("click", () => exportData("csv"));
 
-    initPathSelector();
-    renderImpressionLegend();
-    renderEdgeLegend();
-    renderImpressionTable();
-    renderEdgesTable();
-    goToPage(1, true);
+    document.getElementById("changeLangBtn").addEventListener("click", returnToLanguagePicker);
+    document.getElementById("backToLangBtn").addEventListener("click", returnToLanguagePicker);
+
+    document.querySelectorAll("[data-locale]").forEach(btn => {
+      btn.addEventListener("click", () => selectLocale(btn.dataset.locale));
+    });
+
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    if (urlLang && LOCALES[urlLang]) {
+      selectLocale(urlLang);
+    } else {
+      goToPage(0);
+    }
   </script>
 </body>
 </html>
