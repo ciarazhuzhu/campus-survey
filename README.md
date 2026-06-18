@@ -34,12 +34,6 @@
 4. 运行 `node sync-poi-data.js`
 5. 提交并推送到 GitHub，等待 Pages 更新后刷新问卷页
 
-### 本地预览
-
-```bash
-python3 -m http.server 8765
-# 打开 http://localhost:8765/index.html
-```
 
 ## GitHub Pages 部署
 
