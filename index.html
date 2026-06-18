@@ -452,14 +452,14 @@
     .map-widget--reference .map-toolbar,
     .path-line {
       fill: none;
-      stroke: #16a34a;
+      stroke: var(--impression);
       stroke-linecap: round;
       stroke-linejoin: round;
       pointer-events: none;
     }
     .path-line-saved {
       fill: none;
-      stroke: #94a3b8;
+      stroke: var(--impression);
       stroke-width: 2;
       stroke-dasharray: 6 4;
       stroke-linecap: round;
@@ -473,8 +473,8 @@
       pointer-events: none;
     }
     .path-node-ring {
-      fill: rgba(22,163,74,.25);
-      stroke: #16a34a;
+      fill: rgba(153, 27, 27, 0.25);
+      stroke: var(--impression);
       stroke-width: 2.5;
       pointer-events: none;
     }
@@ -632,7 +632,7 @@
           <div class="map-slot" id="mapSlot3"></div>
           <aside class="sidebar-panel">
             <h2 id="page3Title">3) 地点连接关系（有向）</h2>
-            <p class="tip" id="page3Tip">当您想到某个地点时，更容易联想到哪些其他地点？请标注这种<b>心理联想</b>的强弱（有方向：A→B 表示「从 A 更容易想到 B」）。点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条、最多 15 条。</p>
+            <p class="tip" id="page3Tip">当您想到某个地点时，更容易联想到哪些其他地点？请标注这种<b>心理联想</b>的强弱（有方向：A→B 表示「从 A 更容易想到 B」）。点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条。</p>
             <p class="small"><span id="page3CountPrefix"></span><span id="edgeCount">0</span><span id="page3CountSuffix"></span></p>
             <div class="table-wrap">
               <table>
@@ -1012,7 +1012,7 @@
         page2Tip: "点击地图上各地点区域 0–5 次（不点即为 0）。每次点击 +1，显示由小变大的圆圈。开启<b>擦除模式</b>后点击可 -1。",
         thLocation: "地点", thScore: "分数", notScored: "未标注", scoreTitle: "分数 {n}",
         page3Title: "3) 地点连接关系（有向）",
-        page3Tip: "当您想到某个地点时，更容易联想到哪些其他地点？请标注这种<b>心理联想</b>的强弱（有方向：A→B 表示「从 A 更容易想到 B」）。点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条、最多 15 条。",
+        page3Tip: "当您想到某个地点时，更容易联想到哪些其他地点？请标注这种<b>心理联想</b>的强弱（有方向：A→B 表示「从 A 更容易想到 B」）。点击起点 → 终点；再<b>点击弧线</b> 1–5 次设强度（对应弧线粗细）。A→B 与 B→A 分轨显示。至少 8 条。",
         page3Count: "已标注：", page3Unit: " 条", thEdge: "起点 → 终点", thWeight: "强度",
         noEdges: "暂无连接，请在地图上标注", delete: "删除",
         page4Title: "4) 典型日路径",
@@ -1041,7 +1041,7 @@
         statusEdgeStart: "{mode} · 点击起点，再点终点（可含反向）",
         errAge: "请填写有效年龄（10–120 周岁）。",
         errProfile: "请完整填写年级、专业、是否住校。",
-        errEdges: "地点连接需标注 8–15 条，当前 {n} 条。",
+        errEdges: "地点连接需至少标注 8 条，当前 {n} 条。",
         errReturnPending: "请为每条去程确认是否有回程：填写回程频率后点「确认有回程」，或点「无回程」。",
         errPathsMin: "请至少保存 3 条去程路径。",
         errPathsStart: "路径出发节点不能全部相同。",
@@ -1055,7 +1055,7 @@
         errPathsStartExport: "路径的出发节点不能全部相同，请添加从不同地点出发的路径。",
         errPathNodes: "第 {n} 条路径至少需要 2 个地点。",
         errPathFreqInvalid: "第 {n} 条路径频率无效。",
-        errEdgesExport: "地点连接关系必须标注 8–15 条（强度 ≥ 1）。",
+        errEdgesExport: "地点连接关系至少需标注 8 条（强度 ≥ 1）。",
         errEdgeSame: "连接「{from} → {to}」起终点不能相同。",
         errEdgeWeight: "连接「{from} → {to}」强度无效。",
         errEdgeDup: "连接存在重复：{from} → {to}",
@@ -1076,7 +1076,7 @@
         page2Tip: "Click each place on the map 0–5 times (no click = 0). Each click adds +1 and shows a larger circle. In <b>erase mode</b>, clicks subtract 1.",
         thLocation: "Place", thScore: "Score", notScored: "Not rated", scoreTitle: "Score {n}",
         page3Title: "3) Directed place connections",
-        page3Tip: "When you think of one place, which other places come to mind more easily? Mark the strength of these <b>mental associations</b> (directed: A→B means thinking of A more readily brings B to mind). Click start → end; then <b>click the arc</b> 1–5 times to set strength (line thickness). A→B and B→A are drawn separately. Minimum 8, maximum 15 links.",
+        page3Tip: "When you think of one place, which other places come to mind more easily? Mark the strength of these <b>mental associations</b> (directed: A→B means thinking of A more readily brings B to mind). Click start → end; then <b>click the arc</b> 1–5 times to set strength (line thickness). A→B and B→A are drawn separately. Minimum 8 links.",
         page3Count: "Marked: ", page3Unit: " links", thEdge: "Start → End", thWeight: "Strength",
         noEdges: "No connections yet — mark them on the map", delete: "Delete",
         page4Title: "4) Typical daily paths",
@@ -1105,7 +1105,7 @@
         statusEdgeStart: "{mode} · Click start, then end (reverse allowed)",
         errAge: "Please enter a valid age (10–120).",
         errProfile: "Please complete year, major, and housing fields.",
-        errEdges: "Mark 8–15 connections; currently {n}.",
+        errEdges: "Mark at least 8 connections; currently {n}.",
         errReturnPending: "For each outbound path, confirm return frequency or click No return.",
         errPathsMin: "Save at least 3 outbound paths.",
         errPathsStart: "Outbound paths cannot all start at the same place.",
@@ -1119,7 +1119,7 @@
         errPathsStartExport: "Paths cannot all start at the same place — add paths from different origins.",
         errPathNodes: "Path {n} needs at least 2 places.",
         errPathFreqInvalid: "Invalid frequency for path {n}.",
-        errEdgesExport: "Mark 8–15 connections (strength ≥ 1).",
+        errEdgesExport: "Mark at least 8 connections (strength ≥ 1).",
         errEdgeSame: "Connection \"{from} → {to}\" cannot start and end at the same place.",
         errEdgeWeight: "Invalid strength for \"{from} → {to}\".",
         errEdgeDup: "Duplicate connection: {from} → {to}",
@@ -1463,7 +1463,7 @@
       const markerSets = [
         ["arrowhead", "#dc2626"],
         ["arrowhead-preview", "#dc2626"],
-        ["path-arrowhead", "#16a34a"]
+        ["path-arrowhead", "#991b1b"]
       ];
       markerSets.forEach(([id, fill]) => {
         const marker = document.createElementNS(NS, "marker");
@@ -1701,7 +1701,7 @@
       }
       if (page === 3) {
         const n = getActiveEdges().length;
-        if (n < 8 || n > 15) return t("errEdges", { n });
+        if (n < 8) return t("errEdges", { n });
         return "";
       }
       if (page === 4) {
@@ -2209,7 +2209,7 @@
         }
       }
 
-      if (data.transitionFrequency.length < 8 || data.transitionFrequency.length > 15) {
+      if (data.transitionFrequency.length < 8) {
         return t("errEdgesExport");
       }
       const setA = new Set();
